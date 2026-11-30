@@ -6871,37 +6871,36 @@ export default function LeagueDetailPage() {
                                                                 mappedPlayers.push({ player, slot, key });
                                                             };
 
-                                                            // 1. Goalkeeper (1 player)
-                                                            const gks = (dreamTeam?.goalkeeper || []).filter(isValidPositionPlayer).sort(sortByXP);
-                                                            if (gks[0]) {
-                                                                addPlayerToPitch(
-                                                                    gks[0],
-                                                                    { left: { xs: '23%', sm: '30%', md: '40%' }, top: { xs: '72%', sm: '65%', md: '72%' } },
-                                                                    `gk-${gks[0].id}`
-                                                                );
-                                                            }
+                                                            const assignSideSlots = (candidates: any[]): [any | null, any | null] => {
+                                                                let leftSlot: any = null;
+                                                                let rightSlot: any = null;
+                                                                // Pass 1: Assign explicit side players to their matching slot (highest XP wins)
+                                                                candidates.forEach((p) => {
+                                                                    if (usedPlayerIds.has(String(p.id))) return;
+                                                                    if (isLeftSide(p) && !leftSlot) leftSlot = p;
+                                                                    else if (isRightSide(p) && !rightSlot) rightSlot = p;
+                                                                });
+                                                                // Pass 2: Neutral players (including GK) fill open slots
+                                                                candidates.forEach((p) => {
+                                                                    if (usedPlayerIds.has(String(p.id))) return;
+                                                                    if (p === leftSlot || p === rightSlot) return;
+                                                                    if (!leftSlot) leftSlot = p;
+                                                                    else if (!rightSlot) rightSlot = p;
+                                                                });
+                                                                return [leftSlot, rightSlot];
+                                                            };
 
-                                                            // 2. Defenders (up to 2 players - Strict Left / Right XP Slotting)
+                                                            // 1 & 2. Back Line: Defenders fill first (left/right), Goalkeeper takes the opposite defensive side (preferring rightDef)
                                                             const defs = (dreamTeam?.defenders || []).filter(isValidPositionPlayer).sort(sortByXP);
-                                                            let leftDef: any = null;
-                                                            let rightDef: any = null;
-
-                                                            // Pass 1: Assign explicit side players to their matching slot (highest XP wins)
-                                                            defs.forEach((p) => {
-                                                                if (usedPlayerIds.has(String(p.id))) return;
-                                                                if (isLeftSide(p)) {
-                                                                    if (!leftDef) leftDef = p;
-                                                                } else if (isRightSide(p)) {
-                                                                    if (!rightDef) rightDef = p;
-                                                                }
-                                                            });
-                                                            // Pass 2: Neutral players fill open slots
-                                                            defs.forEach((p) => {
-                                                                if (usedPlayerIds.has(String(p.id))) return;
-                                                                if (p === leftDef || p === rightDef) return;
-                                                                if (!leftDef) leftDef = p;
-                                                                else if (!rightDef) rightDef = p;
-                                                            });
+                                                            const gks = (dreamTeam?.goalkeeper || []).filter(isValidPositionPlayer).sort(sortByXP);
+                                                            let [leftDef, rightDef] = assignSideSlots(defs);
+                                                            const gkCandidate = gks.find(
+                                                                (p) => !usedPlayerIds.has(String(p.id)) && p !== leftDef && p !== rightDef
+                                                            );
+                                                            if (gkCandidate) {
+                                                                if (!rightDef) rightDef = gkCandidate;
+                                                                else if (!leftDef) leftDef = gkCandidate;
+                                                            }
 
                                                             if (leftDef) {
                                                                 addPlayerToPitch(
@@ -6920,25 +6919,7 @@ export default function LeagueDetailPage() {
 
                                                             // 3. Midfielders (up to 2 players - Strict Left / Right XP Slotting)
                                                             const mids = (dreamTeam?.midfielders || []).filter(isValidPositionPlayer).sort(sortByXP);
-                                                            let leftMid: any = null;
-                                                            let rightMid: any = null;
-
-                                                            // Pass 1: Assign explicit side players to their matching slot (highest XP wins)
-                                                            mids.forEach((p) => {
-                                                                if (usedPlayerIds.has(String(p.id))) return;
-                                                                if (isLeftSide(p)) {
-                                                                    if (!leftMid) leftMid = p;
-                                                                } else if (isRightSide(p)) {
-                                                                    if (!rightMid) rightMid = p;
-                                                                }
-                                                            });
-                                                            // Pass 2: Neutral players fill open slots
-                                                            mids.forEach((p) => {
-                                                                if (usedPlayerIds.has(String(p.id))) return;
-                                                                if (p === leftMid || p === rightMid) return;
-                                                                if (!leftMid) leftMid = p;
-                                                                else if (!rightMid) rightMid = p;
-                                                            });
+                                                            const [leftMid, rightMid] = assignSideSlots(mids);
 
                                                             if (leftMid) {
                                                                 addPlayerToPitch(

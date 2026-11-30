@@ -218,22 +218,17 @@ const DreamTeamPage = () => {
     return list;
   }, [dreamTeam]);
   
-  // Memoize field positions configuration
+  // Memoize field positions configuration (2-2-1: GK shares the defensive back-line positions)
   const fieldPositions: FieldPosition[] = useMemo(() => [
-    {
-      type: 'goalkeeper',
-      left: { xs: '50%', sm: '48%', md: '47%' },
-      top: { xs: '82%', sm: '78%', md: '75%' },
-    },
     {
       type: 'defenders',
       left: { xs: '28%', sm: '30%', md: '30%' },
-      top: { xs: '64%', sm: '63%', md: '62%' },
+      top: { xs: '66%', sm: '65%', md: '64%' },
     },
     {
       type: 'defenders',
       left: { xs: '72%', sm: '66%', md: '65%' },
-      top: { xs: '64%', sm: '63%', md: '62%' },
+      top: { xs: '66%', sm: '65%', md: '64%' },
     },
     {
       type: 'midfielders',
@@ -670,21 +665,35 @@ const DreamTeamPage = () => {
           >
             <Image fill src={fieldImg} alt="Football Field" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             {/* Overlay players - using memoized component */}
-            {fieldPositions.map((pos, idx) => {
-              let player: Player | undefined;
-              if (pos.type === 'goalkeeper') player = dreamTeam.goalkeeper[0];
-              if (pos.type === 'defenders') player = dreamTeam.defenders[idx - 1];
-              if (pos.type === 'midfielders') player = dreamTeam.midfielders[0];
-              if (pos.type === 'forwards') player = dreamTeam.forwards[0];
-              if (!player) return null;
-              return (
-                <PlayerCard
-                  key={`${pos.type}-${idx}-${player.id}`}
-                  player={player}
-                  position={pos}
-                />
-              );
-            })}
+            {(() => {
+              const defs = (dreamTeam.defenders || []).slice(0, 2);
+              const gk = dreamTeam.goalkeeper?.[0];
+              const leftBack = defs[0];
+              const rightBack = defs[1] || gk;
+              const backLineSlots: Array<Player | undefined> = [
+                leftBack || (!rightBack ? gk : undefined),
+                rightBack,
+              ];
+              let defenderSlotIdx = 0;
+              return fieldPositions.map((pos, idx) => {
+                let player: Player | undefined;
+                if (pos.type === 'defenders') {
+                  player = backLineSlots[defenderSlotIdx++];
+                } else if (pos.type === 'midfielders') {
+                  player = dreamTeam.midfielders[0];
+                } else if (pos.type === 'forwards') {
+                  player = dreamTeam.forwards[0];
+                }
+                if (!player) return null;
+                return (
+                  <PlayerCard
+                    key={`${pos.type}-${idx}-${player.id}`}
+                    player={player}
+                    position={pos}
+                  />
+                );
+              });
+            })()}
           </Box>
 
           {/* Player stats panel (below the image) */}
