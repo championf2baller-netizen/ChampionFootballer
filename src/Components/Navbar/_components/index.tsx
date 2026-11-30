@@ -19,6 +19,8 @@ import {
   TableRow,
   Paper,
   CircularProgress,
+  useTheme,
+  useMediaQuery,
   // Divider,
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
@@ -45,6 +47,7 @@ import PsychologyOutlinedIcon from '@mui/icons-material/PsychologyOutlined';
 import ThumbUpOutlinedIcon from '@mui/icons-material/ThumbUpOutlined';
 import Image from 'next/image';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { logout, initializeFromStorage } from '@/lib/features/authSlice';
@@ -88,6 +91,10 @@ import toast from 'react-hot-toast';
 import TextField from '@mui/material/TextField';
 import PlayMatchPagee from '@/Components/matchstatsdialog/MatchStatsDialog';
 import MatchDetailModal from '@/Components/MatchDetailModal';
+const MatchDetailsPage = dynamic(() => import('@/app/match/[matchId]/_components'), {
+  loading: () => <CircularProgress size={28} sx={{ color: '#00a77f' }} />,
+  ssr: false,
+});
 import { leagueAPI } from '@/lib/api-ultra-fast';
 import NotificationMenuLoadingSkeleton from '@/Components/loading/NotificationMenuLoadingSkeleton';
 import { getPreferredLeagueId, subscribePreferredLeagueChange } from '@/lib/preferredLeague';
@@ -707,7 +714,8 @@ function buildNotificationDisplay(
   derivedMatchNo?: number,
   resolvedLeagueName?: string,
   timesOverride?: { start?: string; end?: string },
-  metaCache?: Record<string, { matchNumber?: string; date?: string; leagueName?: string }>
+  metaCache?: Record<string, { matchNumber?: string; date?: string; leagueName?: string }>,
+  onOpenMatchReport?: (matchId: string) => void
 ): BuiltNotificationDisplay {
   if (isMatchCreated(n)) {
     const meta: MatchMeta = (n.meta ?? {}) as MatchMeta;
@@ -1006,18 +1014,33 @@ function buildNotificationDisplay(
           </Box>
         )}
 
-        {seeHref && (
+        {(seeHref || (onOpenMatchReport && matchId)) && (
           <Box sx={{ mt: 1 }}>
-            <Link href={seeHref} style={{ textDecoration: 'none' }}>
+            {onOpenMatchReport && matchId && (!seeHref || seeHref.includes('/match/')) ? (
               <Button
                 size="small"
                 variant="contained"
                 startIcon={<VisibilityOutlinedIcon sx={{ fontSize: 16 }} />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenMatchReport(matchId);
+                }}
                 sx={{ textTransform: 'none', fontWeight: 700 }}
               >
                 See Details
               </Button>
-            </Link>
+            ) : seeHref ? (
+              <Link href={seeHref} style={{ textDecoration: 'none' }}>
+                <Button
+                  size="small"
+                  variant="contained"
+                  startIcon={<VisibilityOutlinedIcon sx={{ fontSize: 16 }} />}
+                  sx={{ textTransform: 'none', fontWeight: 700 }}
+                >
+                  See Details
+                </Button>
+              </Link>
+            ) : null}
           </Box>
         )}
       </Box>
@@ -2682,8 +2705,18 @@ const getUsersTeamName = (match: MatchLike, userId: string): string | undefined 
   const [selectedLeagueId, setSelectedLeagueId] = useState<string | null>(null);
   const [statsSourceNotificationId, setStatsSourceNotificationId] = useState<string | null>(null);
 
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const [navMatchDetailModalOpen, setNavMatchDetailModalOpen] = useState(false);
   const [navSelectedMatch, setNavSelectedMatch] = useState<any | null>(null);
+  const [matchReportDialogOpen, setMatchReportDialogOpen] = useState(false);
+  const [matchReportMatchId, setMatchReportMatchId] = useState<string | null>(null);
+
+  const handleOpenMatchReportModal = (id: string) => {
+    if (!id) return;
+    setMatchReportMatchId(id);
+    setMatchReportDialogOpen(true);
+  };
 
   const handleOpenMatchDetailModal = async (matchId: string) => {
     if (!matchId) return;
@@ -3337,6 +3370,78 @@ const getUsersTeamName = (match: MatchLike, userId: string): string | undefined 
         match={navSelectedMatch}
       />
 
+      {/* Match Report Popup Dialog */}
+      <Dialog
+        open={matchReportDialogOpen}
+        onClose={() => {
+          setMatchReportDialogOpen(false);
+          setMatchReportMatchId(null);
+        }}
+        fullWidth
+        maxWidth="lg"
+        fullScreen={isMobile}
+        PaperProps={{
+          sx: {
+            bgcolor: '#2b2b2b',
+            backgroundImage: 'none',
+            borderRadius: { xs: 0, sm: 3 },
+            width: { xs: '100vw', sm: 'min(1150px, calc(100vw - 40px))' },
+            maxWidth: { xs: '100vw', sm: '1150px' },
+            height: { xs: '100dvh', sm: 'auto' },
+            maxHeight: { xs: '100dvh', sm: '95vh' },
+            overflow: 'hidden',
+            position: 'relative',
+            m: { xs: 0, sm: 2 },
+            border: { xs: 'none', sm: '1px solid #fff' },
+          }
+        }}
+      >
+        <IconButton
+          onClick={() => {
+            setMatchReportDialogOpen(false);
+            setMatchReportMatchId(null);
+          }}
+          sx={{
+            position: 'absolute',
+            right: 0,
+            top: 0,
+            color: '#000',
+            zIndex: 10,
+            bgcolor: '#e6e6e6',
+            borderRadius: { xs: 0, sm: '0 8px 0 0' },
+            width: { xs: 48, sm: 60 },
+            height: { xs: 44, sm: 50 },
+            '&:hover': { bgcolor: '#cfcfcf' }
+          }}
+        >
+          <CloseIcon fontSize={isMobile ? 'small' : 'medium'} />
+        </IconButton>
+        <DialogContent
+          sx={{
+            p: 0,
+            pt: { xs: 5.5, sm: 0 },
+            height: { xs: '100%', sm: 'auto' },
+            overflowX: 'hidden',
+            overflowY: { xs: 'hidden', sm: 'auto' },
+            scrollbarWidth: 'none',
+            '&::-webkit-scrollbar': { display: 'none' }
+          }}
+        >
+          <Box
+            sx={{
+              height: { xs: '100%', sm: 'auto' },
+              overflowY: { xs: 'auto', sm: 'visible' },
+              scrollbarWidth: 'none',
+              '&::-webkit-scrollbar': { display: 'none' }
+            }}
+          >
+            {matchReportDialogOpen && matchReportMatchId && (
+              <MatchDetailsPage matchIdProp={matchReportMatchId} />
+            )}
+          </Box>
+        </DialogContent>
+      </Dialog>
+
       {/* NOTIFICATION POPOVER - ENHANCED */}
       <Popover
         open={openNotifications}
@@ -3605,7 +3710,12 @@ const getUsersTeamName = (match: MatchLike, userId: string): string | undefined 
                 derivedMatchNo,
                 resolvedLeagueName,
                 timesOverride,
-                matchMetaCache
+                matchMetaCache,
+                (mid) => {
+                  if (!notification.read) markAsRead(notification.id);
+                  handleOpenMatchReportModal(mid);
+                  handleNotificationClose();
+                }
               );
               const matchId = getMatchId(notification.meta) || '';
                const selected = matchId ? availabilitySelections[matchId] : undefined;
@@ -3940,7 +4050,7 @@ const getUsersTeamName = (match: MatchLike, userId: string): string | undefined 
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   if (!notification.read) markAsRead(notification.id);
-                                  handleOpenMatchDetailModal(matchId);
+                                  handleOpenMatchReportModal(matchId);
                                   handleNotificationClose();
                                 }}
                                 sx={{
@@ -4017,7 +4127,7 @@ const getUsersTeamName = (match: MatchLike, userId: string): string | undefined 
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   if (!notification.read) markAsRead(notification.id);
-                                  handleOpenMatchDetailModal(matchId);
+                                  handleOpenMatchReportModal(matchId);
                                   handleNotificationClose();
                                 }}
                                 sx={{
@@ -4926,22 +5036,42 @@ const getUsersTeamName = (match: MatchLike, userId: string): string | undefined 
                         color: '#00a896 !important',
                         fontWeight: 800,
                         fontFamily: 'var(--font-woodford-bourne-pro)',
-                        fontSize: { xs: '0.85rem', md: '0.95rem' },
-                        py: 2,
-                        whiteSpace: 'nowrap',
+                        fontSize: { xs: '0.8rem', md: '0.95rem' },
+                        lineHeight: 1.2,
+                        py: { xs: 1.25, md: 1.5 },
+                        px: { xs: 0.75, sm: 1.5 },
+                        width: { xs: '72px', sm: '100px' },
+                        minWidth: { xs: '72px', sm: '100px' },
+                        maxWidth: { xs: '80px', sm: '110px' },
+                        whiteSpace: 'normal',
                         borderTop: '1.5px solid #ef4444',
-                      }}>Winning Team</TableCell>
+                      }}>
+                        <Box component="span" sx={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1.15 }}>
+                          <span>Winning</span>
+                          <span>Team</span>
+                        </Box>
+                      </TableCell>
                       <TableCell align="center" sx={{
                         bgcolor: '#2b2b2b !important',
                         color: '#00a896 !important',
                         fontWeight: 800,
                         fontFamily: 'var(--font-woodford-bourne-pro)',
-                        fontSize: { xs: '0.85rem', md: '0.95rem' },
-                        py: 2,
-                        whiteSpace: 'nowrap',
+                        fontSize: { xs: '0.8rem', md: '0.95rem' },
+                        lineHeight: 1.2,
+                        py: { xs: 1.25, md: 1.5 },
+                        px: { xs: 0.75, sm: 1.5 },
+                        width: { xs: '72px', sm: '100px' },
+                        minWidth: { xs: '72px', sm: '100px' },
+                        maxWidth: { xs: '80px', sm: '110px' },
+                        whiteSpace: 'normal',
                         borderTop: '1.5px solid #ef4444',
                         borderRight: '1.5px solid #ef4444',
-                      }}>Losing Team</TableCell>
+                      }}>
+                        <Box component="span" sx={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1.15 }}>
+                          <span>Losing</span>
+                          <span>Team</span>
+                        </Box>
+                      </TableCell>
                       <TableCell align="center" sx={{
                         bgcolor: '#2b2b2b !important',
                         color: '#F1C40F !important',
@@ -5035,9 +5165,14 @@ const getUsersTeamName = (match: MatchLike, userId: string): string | undefined 
                               <TableCell align="center" sx={{
                                 color: row.isWinningEmpty ? 'rgba(255,255,255,0.15)' : (row.winning ? '#00a896' : 'rgba(255,255,255,0.45)'),
                                 fontWeight: row.winning ? 800 : 400,
-                                fontSize: '0.9rem',
+                                fontSize: { xs: '0.85rem', md: '0.9rem' },
                                 bgcolor: row.isWinningEmpty ? '#151515' : 'transparent',
                                 py: 1.5,
+                                px: { xs: 0.75, sm: 1.5 },
+                                width: { xs: '72px', sm: '100px' },
+                                minWidth: { xs: '72px', sm: '100px' },
+                                maxWidth: { xs: '80px', sm: '110px' },
+                                whiteSpace: 'nowrap',
                                 ...redBottomBorder,
                               }}>
                                 {row.winning || '-'}
@@ -5045,9 +5180,14 @@ const getUsersTeamName = (match: MatchLike, userId: string): string | undefined 
                               <TableCell align="center" sx={{
                                 color: row.isLosingEmpty ? 'rgba(255,255,255,0.15)' : (row.losing ? '#00a896' : 'rgba(255,255,255,0.45)'),
                                 fontWeight: row.losing ? 800 : 400,
-                                fontSize: '0.9rem',
+                                fontSize: { xs: '0.85rem', md: '0.9rem' },
                                 bgcolor: row.isLosingEmpty ? '#151515' : 'transparent',
                                 py: 1.5,
+                                px: { xs: 0.75, sm: 1.5 },
+                                width: { xs: '72px', sm: '100px' },
+                                minWidth: { xs: '72px', sm: '100px' },
+                                maxWidth: { xs: '80px', sm: '110px' },
+                                whiteSpace: 'nowrap',
                                 borderRight: '1.5px solid #ef4444',
                                 ...redBottomBorder,
                               }}>

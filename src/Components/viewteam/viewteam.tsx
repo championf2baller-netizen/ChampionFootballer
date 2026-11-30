@@ -2067,17 +2067,33 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
               </Box>
             </Box>
 
-            <Box sx={{ display: 'flex', flexDirection: 'row', gap: { xs: 1, sm: 1.5 }, justifyContent: 'center', mt: -2, width: '100%' }}>
-              {/* Home Team */}
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, flex: 1, maxWidth: { xs: '50%', sm: 275 } }}>
-                {[...homePlayers, ...homeGuests.map(g => ({ id: g.id, name: formatGuestDisplayName(g), number: '', position: 'MD' as const, xp: undefined }))].map((p, i) => {
+            {(() => {
+              const renderTeamCards = (
+                players: Player[],
+                guests: typeof homeGuests,
+                captainId: string | undefined,
+                borderColor: string,
+                nameColor: string
+              ) => {
+                const combined = [
+                  ...players,
+                  ...guests.map((g) => ({ id: g.id, name: formatGuestDisplayName(g), number: '', position: 'MD' as const, xp: undefined })),
+                ];
+                const sorted = captainId
+                  ? [...combined].sort((a, b) => {
+                      const aCap = captainId === String(a.id || a.name) ? 0 : 1;
+                      const bCap = captainId === String(b.id || b.name) ? 0 : 1;
+                      return aCap - bCap;
+                    })
+                  : combined;
+                return sorted.map((p, i) => {
                   const pid = String(p.id || p.name);
-                  const isCap = homeCaptainId === pid;
+                  const isCap = captainId === pid;
                   return (
-                    <Box key={i} sx={{ bgcolor: '#2b2b2b', border: '1.5px solid #166956', borderRadius: 1, px: { xs: 1, sm: 1.5 }, py: { xs: 0.8, sm: 1 }, boxShadow: '0 1px 4px rgba(0,0,0,0.3)' }}>
+                    <Box key={pid || i} sx={{ bgcolor: '#2b2b2b', border: `1.5px solid ${borderColor}`, borderRadius: 1, px: { xs: 1, sm: 1.5 }, py: { xs: 0.8, sm: 1 }, boxShadow: '0 1px 4px rgba(0,0,0,0.3)' }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1, flexWrap: 'wrap' }}>
-                          <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.82rem', sm: '0.9rem' }, color: '#00a77f' }}>{p.name}</Typography>
+                          <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.82rem', sm: '0.9rem' }, color: nameColor }}>{p.name}</Typography>
                           {isCap && <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#00a77f' }}>Captain</Typography>}
                         </Box>
                         {hasPublishedResult && typeof (p as Player).xp === 'number' && (
@@ -2087,32 +2103,24 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
                       <Typography sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' }, color: '#aaa', mt: 0.2 }}>Position: {getPositionShortForm((p as Player).originalPosition || p.position)}</Typography>
                     </Box>
                   );
-                })}
-              </Box>
-              {/* Divider */}
-              <Box sx={{ width: '1.5px', height: 'auto', bgcolor: '#959595', borderRadius: 1, flexShrink: 0 }} />
-              {/* Away Team */}
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, flex: 1, maxWidth: { xs: '50%', sm: 275 } }}>
-                {[...awayPlayers, ...awayGuests.map(g => ({ id: g.id, name: formatGuestDisplayName(g), number: '', position: 'MD' as const, xp: undefined }))].map((p, i) => {
-                  const pid = String(p.id || p.name);
-                  const isCap = awayCaptainId === pid;
-                  return (
-                    <Box key={i} sx={{ bgcolor: '#2b2b2b', border: '1.5px solid #884a20', borderRadius: 1, px: { xs: 1, sm: 1.5 }, py: { xs: 0.8, sm: 1 }, boxShadow: '0 1px 4px rgba(0,0,0,0.3)' }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1, flexWrap: 'wrap' }}>
-                          <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.82rem', sm: '0.9rem' }, color: '#E56A16' }}>{p.name}</Typography>
-                          {isCap && <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#00a77f' }}>Captain</Typography>}
-                        </Box>
-                        {hasPublishedResult && typeof (p as Player).xp === 'number' && (
-                          <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: '#aaa' }}>{(p as Player).xp?.toLocaleString()} xp</Typography>
-                        )}
-                      </Box>
-                      <Typography sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' }, color: '#aaa', mt: 0.2 }}>Position: {getPositionShortForm((p as Player).originalPosition || p.position)}</Typography>
-                    </Box>
-                  );
-                })}
-              </Box>
-            </Box>
+                });
+              };
+
+              return (
+                <Box sx={{ display: 'flex', flexDirection: 'row', gap: { xs: 1, sm: 1.5 }, justifyContent: 'center', mt: -2, width: '100%' }}>
+                  {/* Home Team */}
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, flex: 1, maxWidth: { xs: '50%', sm: 275 } }}>
+                    {renderTeamCards(homePlayers, homeGuests, homeCaptainId, '#166956', '#00a77f')}
+                  </Box>
+                  {/* Divider */}
+                  <Box sx={{ width: '1.5px', height: 'auto', bgcolor: '#959595', borderRadius: 1, flexShrink: 0 }} />
+                  {/* Away Team */}
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, flex: 1, maxWidth: { xs: '50%', sm: 275 } }}>
+                    {renderTeamCards(awayPlayers, awayGuests, awayCaptainId, '#884a20', '#E56A16')}
+                  </Box>
+                </Box>
+              );
+            })()}
           </Box>
         )}
 
