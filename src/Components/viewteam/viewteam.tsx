@@ -1451,6 +1451,25 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
     });
   }, [replaceCandidates, replaceSearch]);
 
+  const getPitchNameLabelSx = (color: string, isExport = false) => ({
+    position: 'relative',
+    zIndex: 3,
+    fontSize: isExport ? 10 : { xs: 8, sm: 10 },
+    fontWeight: 700,
+    color,
+    textAlign: 'center',
+    whiteSpace: 'normal' as const,
+    wordBreak: 'break-word' as const,
+    maxWidth: isExport ? 68 : { xs: '52px', sm: '64px' },
+    lineHeight: 1.15,
+    px: 0.45,
+    py: '1px',
+    borderRadius: '3px',
+    bgcolor: isExport ? 'rgba(34, 34, 34, 0.88)' : 'rgba(43, 43, 43, 0.88)',
+    textShadow: '0 1px 2px rgba(0,0,0,0.9)',
+    ...(isExport ? { mt: 0.5 } : {}),
+  });
+
   const ShirtDot = ({ player, teamSide }: { player: Player; teamSide: 'home' | 'away' }) => {
     const pid = String(player.id || player.name);
     const positions = teamSide === 'home' ? homePositions : awayPositions;
@@ -1475,6 +1494,7 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
         onContextMenu={onClick}
         sx={{
           position: 'absolute',
+          zIndex: 2,
           left: `${pos.x * 100}%`,
           top: `${pos.y * 100}%`,
           transform: { xs: 'translate(-50%, -50%)', md: 'translate(-50%, -50%) rotate(90deg)' },
@@ -1552,7 +1572,7 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
           )}
         </Box>
         <Box sx={{ height: { xs: 2, sm: 4 } }} />
-        <Typography sx={{ fontSize: { xs: 8, sm: 10 }, fontWeight: 600, color: teamSide === 'home' ? '#00a77f' : '#E56A16', textAlign: 'center', whiteSpace: 'normal', wordBreak: 'break-word', maxWidth: { xs: '48px', sm: '60px' } }}>
+        <Typography sx={getPitchNameLabelSx(teamSide === 'home' ? '#00a77f' : '#E56A16')}>
           {player.name}
         </Typography>
       </Box>
@@ -1575,11 +1595,15 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
         onClick={onClick}
         sx={{
           position: 'absolute',
+          zIndex: 2,
           left: `${pos.x * 100}%`,
           top: `${pos.y * 100}%`,
           transform: { xs: 'translate(-50%, -50%)', md: 'translate(-50%, -50%) rotate(90deg)' },
           cursor: canDragTeam(teamSide) ? 'grab' : 'pointer',
           touchAction: 'none',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
         }}
       >
         <Box sx={{ position: 'relative', width: { xs: 44, sm: 60 }, height: { xs: 44, sm: 60 } }}>
@@ -1597,7 +1621,7 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
           />
         </Box>
         <Box sx={{ height: { xs: 3, sm: 6 } }} />
-        <Typography sx={{ fontSize: { xs: 8, sm: 10 }, fontWeight: 600, color: teamSide === 'home' ? '#00a77f' : '#e56a16', textAlign: 'center', maxWidth: { xs: '48px', sm: '60px' } }}>
+        <Typography sx={getPitchNameLabelSx(teamSide === 'home' ? '#00a77f' : '#e56a16')}>
           {name}
         </Typography>
       </Box>
@@ -1617,6 +1641,7 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
       <Box
         sx={{
           position: 'absolute',
+          zIndex: 2,
           left: `${pos.x * 100}%`,
           top: `${pos.y * 100}%`,
           transform: 'translate(-50%, -50%) rotate(90deg)',
@@ -1678,20 +1703,7 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
             </Box>
           )}
         </Box>
-        <Typography
-          sx={{
-            fontSize: 10,
-            fontWeight: 700,
-            color: teamColor,
-            textAlign: 'center',
-            mt: 0.5,
-            maxWidth: 68,
-            textShadow: '0 1px 3px rgba(0,0,0,0.9)',
-            whiteSpace: 'normal',
-            wordBreak: 'break-word',
-            lineHeight: 1.1,
-          }}
-        >
+        <Typography sx={getPitchNameLabelSx(teamColor, true)}>
           {player.name}
         </Typography>
       </Box>
@@ -1711,6 +1723,7 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
       <Box
         sx={{
           position: 'absolute',
+          zIndex: 2,
           left: `${pos.x * 100}%`,
           top: `${pos.y * 100}%`,
           transform: 'translate(-50%, -50%) rotate(90deg)',
@@ -1727,20 +1740,7 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
             style={{ width: '100%', height: '100%', objectFit: 'contain' }}
           />
         </Box>
-        <Typography
-          sx={{
-            fontSize: 10,
-            fontWeight: 700,
-            color: teamColor,
-            textAlign: 'center',
-            mt: 0.5,
-            maxWidth: 68,
-            textShadow: '0 1px 3px rgba(0,0,0,0.9)',
-            whiteSpace: 'normal',
-            wordBreak: 'break-word',
-            lineHeight: 1.1,
-          }}
-        >
+        <Typography sx={getPitchNameLabelSx(teamColor, true)}>
           {name}
         </Typography>
       </Box>
@@ -1928,6 +1928,7 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
                     width: '100%',
                     height: '100%',
                     pointerEvents: 'none',
+                    zIndex: 0,
                   }}
                   aria-hidden="true"
                 >
@@ -2675,6 +2676,7 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
                     width: '100%',
                     height: '100%',
                     pointerEvents: 'none',
+                    zIndex: 0,
                   }}
                 >
                   <g fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="butt" strokeLinejoin="miter">
