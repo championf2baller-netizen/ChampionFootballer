@@ -2699,15 +2699,30 @@ export default function EditMatchPage({ leagueIdProp, matchIdProp, isDialog, onC
                               '&:hover fieldset': { borderColor: '#00a77f' },
                               '&.Mui-focused fieldset': { borderColor: '#00a77f' }
                             },
+                            // NOTE: MUI centres its endAdornment with
+                            // `top: 50%; transform: translate(0, -50%)`. The old
+                            // override replaced top/bottom but never reset
+                            // `transform`, so the whole column was shifted up by
+                            // half its height and the chevron sat at the top edge
+                            // of the field instead of in the middle (the
+                            // `&:only-child` margin trick could not save it: the
+                            // chevron is centred by the container, not by its
+                            // own margins). Keep the absolute column so player
+                            // tags never collide with the buttons, but centre
+                            // the button group deterministically: top/bottom 0,
+                            // no transform, justifyContent center, no auto
+                            // margins. The chevron is now centred whether the
+                            // field is empty or full of players, matching the
+                            // Captain fields below.
                             '& .MuiAutocomplete-endAdornment': {
                               position: 'absolute !important',
-                              top: '6px !important',
-                              bottom: '6px !important',
+                              top: '0 !important',
+                              bottom: '0 !important',
                               right: '6px !important',
-                              height: 'calc(100% - 12px) !important',
+                              transform: 'none !important',
                               display: 'flex !important',
                               flexDirection: 'column !important',
-                              justifyContent: 'space-between !important',
+                              justifyContent: 'center !important',
                               alignItems: 'center !important',
                               width: '32px !important',
                               zIndex: 2,
@@ -2716,7 +2731,6 @@ export default function EditMatchPage({ leagueIdProp, matchIdProp, isDialog, onC
                               color: '#ffffff !important',
                               padding: '4px !important',
                               margin: '0 !important',
-                              marginBottom: 'auto !important',
                               '&:hover': {
                                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
                               }
@@ -2725,12 +2739,8 @@ export default function EditMatchPage({ leagueIdProp, matchIdProp, isDialog, onC
                               color: '#ffffff !important',
                               padding: '4px !important',
                               margin: '0 !important',
-                              marginTop: 'auto !important',
                               '&:hover': {
                                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                              },
-                              '&:only-child': {
-                                margin: 'auto 0 !important',
                               }
                             }
                           }}
@@ -2956,15 +2966,30 @@ export default function EditMatchPage({ leagueIdProp, matchIdProp, isDialog, onC
                               '&:hover fieldset': { borderColor: '#e56a16' },
                               '&.Mui-focused fieldset': { borderColor: '#e56a16' }
                             },
+                            // NOTE: MUI centres its endAdornment with
+                            // `top: 50%; transform: translate(0, -50%)`. The old
+                            // override replaced top/bottom but never reset
+                            // `transform`, so the whole column was shifted up by
+                            // half its height and the chevron sat at the top edge
+                            // of the field instead of in the middle (the
+                            // `&:only-child` margin trick could not save it: the
+                            // chevron is centred by the container, not by its
+                            // own margins). Keep the absolute column so player
+                            // tags never collide with the buttons, but centre
+                            // the button group deterministically: top/bottom 0,
+                            // no transform, justifyContent center, no auto
+                            // margins. The chevron is now centred whether the
+                            // field is empty or full of players, matching the
+                            // Captain fields below.
                             '& .MuiAutocomplete-endAdornment': {
                               position: 'absolute !important',
-                              top: '6px !important',
-                              bottom: '6px !important',
+                              top: '0 !important',
+                              bottom: '0 !important',
                               right: '6px !important',
-                              height: 'calc(100% - 12px) !important',
+                              transform: 'none !important',
                               display: 'flex !important',
                               flexDirection: 'column !important',
-                              justifyContent: 'space-between !important',
+                              justifyContent: 'center !important',
                               alignItems: 'center !important',
                               width: '32px !important',
                               zIndex: 2,
@@ -2973,7 +2998,6 @@ export default function EditMatchPage({ leagueIdProp, matchIdProp, isDialog, onC
                               color: '#ffffff !important',
                               padding: '4px !important',
                               margin: '0 !important',
-                              marginBottom: 'auto !important',
                               '&:hover': {
                                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
                               }
@@ -2982,12 +3006,8 @@ export default function EditMatchPage({ leagueIdProp, matchIdProp, isDialog, onC
                               color: '#ffffff !important',
                               padding: '4px !important',
                               margin: '0 !important',
-                              marginTop: 'auto !important',
                               '&:hover': {
                                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                              },
-                              '&:only-child': {
-                                margin: 'auto 0 !important',
                               }
                             }
                           }}
