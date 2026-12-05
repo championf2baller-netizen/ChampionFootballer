@@ -840,11 +840,11 @@ const BadgeCard = ({ id, title, description, image, color, count, unlocked, prog
           <Box
             sx={{
               position: 'absolute',
-              top: '50%',
+              top: '71%',
               left: '50%',
               transform: 'translate(-50%, -50%)',
-              width: '100%',
-              height: '100%',
+              width: '30%',
+              height: '30%',
               borderRadius: '50%',
               bgcolor: unlocked ? '#a7281d' : '#4a4a4a',
               border: { xs: '1.5px solid #d4af37', sm: '2px solid #d4af37', md: '2px solid #d4af37' },
@@ -852,7 +852,7 @@ const BadgeCard = ({ id, title, description, image, color, count, unlocked, prog
               alignItems: 'center',
               justifyContent: 'center',
               color: unlocked ? '#ffc000' : '#aaa',
-              fontSize: { xs: '16px', sm: '24px', md: '36px' },
+              fontSize: { xs: '6px', sm: '6px', md: '15px' },
               fontWeight: 800,
               fontFamily: 'var(--font-woodford-bourne-pro), sans-serif',
               lineHeight: 1,
@@ -1224,8 +1224,8 @@ export default function RewardsPage() {
                   {filterTab === 'unlocked'
                     ? 'No unlocked rewards yet. Play matches to earn rewards!'
                     : filterTab === 'locked'
-                    ? 'All rewards have been unlocked!'
-                    : 'No rewards available.'}
+                      ? 'All rewards have been unlocked!'
+                      : 'No rewards available.'}
                 </Typography>
               </Box>
             )}
@@ -1284,7 +1284,7 @@ export default function RewardsPage() {
           </DialogTitle>
           <DialogContent sx={{ py: 3, px: { xs: 2.5, md: 3.5 } }}>
             {selectedBadge && (
-              <Box sx={{pt:1.5, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'auto 1fr' }, gap: 3, alignItems: 'center' }}>
+              <Box sx={{ pt: 1.5, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'auto 1fr' }, gap: 3, alignItems: 'center' }}>
                 <Box sx={{
                   position: 'relative',
                   width: 120,
