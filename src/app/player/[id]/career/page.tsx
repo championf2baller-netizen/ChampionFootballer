@@ -1132,7 +1132,7 @@ export default function CareerPage(props?: any) {
           ];
         }
       }
-    } catch {}
+    } catch { }
 
     const rawList = [
       ...(leaguesFromRedux || []),
@@ -3359,10 +3359,10 @@ export default function CareerPage(props?: any) {
                   flex: isDesktop ? 'none' : '0 0 auto',
                   flexShrink: 0,
                   fontWeight: 'bold',
-                  textTransform: 'none',
                   fontSize: { xs: '11.5px', sm: '12.5px', md: '14.5px' },
                   fontFamily: 'var(--font-woodford-bourne-pro), sans-serif',
                   whiteSpace: 'nowrap',
+                  textTransform: 'uppercase',
                   '&:hover': {
                     borderColor: '#32353e',
                     borderWidth: '1px',
@@ -3370,1091 +3370,1091 @@ export default function CareerPage(props?: any) {
                   },
                 }}
               >
-                {getCms('page_player_career_clear_btn', 'Clear')}
+                {getCms('page_player_career_clear_btn', 'CLEAR')}
               </Button>
             </Box>
           </Box>
         </PageHeader>
       )}
 
-          {/* Main Content */}
-          <Box sx={{ maxWidth: '1130px', mx: 'auto', px: isEmbedded ? 0 : { xs: 2, sm: 2, md: 3 }, mt: 0, position: 'relative' }}>
-            {!isEmbedded && (
-              <Box sx={{ display: { xs: 'block', md: 'none' } }}>
-                <PlayerViewToggle
-                  activeView="performance"
-                  onSelectView={(view) => {
-                    if (view === 'overview') {
-                      router.push(`/player/${playerId}`);
-                    } else if (view === 'stats') {
-                      router.push(`/player/${playerId}?openStats=true`);
-                    }
-                  }}
-                />
-              </Box>
-            )}
+      {/* Main Content */}
+      <Box sx={{ maxWidth: '1130px', mx: 'auto', px: isEmbedded ? 0 : { xs: 2, sm: 2, md: 3 }, mt: 0, position: 'relative' }}>
+        {!isEmbedded && (
+          <Box sx={{ display: { xs: 'block', md: 'none' } }}>
+            <PlayerViewToggle
+              activeView="performance"
+              onSelectView={(view) => {
+                if (view === 'overview') {
+                  router.push(`/player/${playerId}`);
+                } else if (view === 'stats') {
+                  router.push(`/player/${playerId}?openStats=true`);
+                }
+              }}
+            />
+          </Box>
+        )}
 
-            {loading && (
-              <Box sx={{ position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)', zIndex: 100 }}>
-                <CircularProgress size={22} sx={{ color: '#e56a16' }} />
-              </Box>
-            )}
-            <Box sx={{ opacity: 1 }}>
-              {/* Performance Over Time Chart */}
-              <GlassCard sx={{ mb: 3, border: `2px solid ${themeColors.border}`, background: '#232528' }}>
-                <Box sx={{ p: 0 }}>
-                  {/* Chart Header with toggles */}
-                  <Box sx={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    p: 1.5,
-                    borderBottom: `1px solid ${themeColors.border}`,
-                    flexWrap: 'wrap',
-                    gap: 1
-                  }}>
-                    {/* Left side - League selector (independent per card) */}
-                    <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center', flexWrap: 'wrap' }}>
-                      <Button
-                        size="small"
-                        sx={{
-                          background: chartLeague === 'all' ? themeColors.primary : '#2a2a2a',
-                          color: themeColors.text,
-                          fontSize: 10,
-                          fontWeight: 600,
-                          textTransform: 'none',
-                          px: 1.2,
-                          py: 0.4,
-                          borderRadius: 1,
-                          minWidth: 'auto',
-                          '&:hover': { background: chartLeague === 'all' ? themeColors.primary : '#3a3a3a' }
-                        }}
-                        onClick={() => setChartLeague('all')}
-                      >
-                        All Leagues
-                      </Button>
-                      <Button
-                        size="small"
-                        sx={{
-                          background: chartLeague === 'current' ? themeColors.primary : '#2a2a2a',
-                          color: themeColors.text,
-                          fontSize: 10,
-                          fontWeight: 600,
-                          textTransform: 'none',
-                          px: 1.2,
-                          py: 0.4,
-                          borderRadius: 1,
-                          minWidth: 'auto',
-                          '&:hover': { background: chartLeague === 'current' ? themeColors.primary : '#3a3a3a' }
-                        }}
-                        onClick={() => setChartLeague('current')}
-                      >
-                        Current
-                      </Button>
-                    </Box>
-
-                    {/* Right side - Time grouping toggles */}
-                    <Box sx={{ display: 'flex', gap: 0.5 }}>
-                      {['weekly', 'monthly'].map((mode) => (
-                        <Button
-                          key={mode}
-                          size="small"
-                          sx={{
-                            background: groupMode === mode ? themeColors.primary : '#2a2a2a',
-                            color: themeColors.text,
-                            fontSize: 11,
-                            fontWeight: 600,
-                            textTransform: 'capitalize',
-                            px: 1.5,
-                            py: 0.5,
-                            borderRadius: 1,
-                            minWidth: 'auto',
-                            '&:hover': { background: groupMode === mode ? themeColors.primary : '#3a3a3a' }
-                          }}
-                          onClick={() => setGroupMode(mode as 'weekly' | 'monthly')}
-                        >
-                          {mode}
-                        </Button>
-                      ))}
-                    </Box>
-                  </Box>
-
-                  {/* Chart Title */}
-                  <Box sx={{ textAlign: 'center', pt: 2, pb: 1, minHeight: 55, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
-                    <Typography sx={{
-                      fontSize: 16,
-                      fontWeight: 'bold',
-                      color: themeColors.primary,
-                      textTransform: 'uppercase',
-                      mb: 0.5,
-                      minHeight: 24,
-                      visibility: playerName ? 'visible' : 'hidden'
-                    }}>
-                      {playerName || 'PLAYER'}
-                    </Typography>
-                    <Typography sx={{
-                      fontSize: 14,
-                      fontWeight: 600,
+        {loading && (
+          <Box sx={{ position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)', zIndex: 100 }}>
+            <CircularProgress size={22} sx={{ color: '#e56a16' }} />
+          </Box>
+        )}
+        <Box sx={{ opacity: 1 }}>
+          {/* Performance Over Time Chart */}
+          <GlassCard sx={{ mb: 3, border: `2px solid ${themeColors.border}`, background: '#232528' }}>
+            <Box sx={{ p: 0 }}>
+              {/* Chart Header with toggles */}
+              <Box sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                p: 1.5,
+                borderBottom: `1px solid ${themeColors.border}`,
+                flexWrap: 'wrap',
+                gap: 1
+              }}>
+                {/* Left side - League selector (independent per card) */}
+                <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <Button
+                    size="small"
+                    sx={{
+                      background: chartLeague === 'all' ? themeColors.primary : '#2a2a2a',
                       color: themeColors.text,
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5
-                    }}>
-                      XP Performance Time Series
-                    </Typography>
-                  </Box>
+                      fontSize: 10,
+                      fontWeight: 600,
+                      textTransform: 'none',
+                      px: 1.2,
+                      py: 0.4,
+                      borderRadius: 1,
+                      minWidth: 'auto',
+                      '&:hover': { background: chartLeague === 'all' ? themeColors.primary : '#3a3a3a' }
+                    }}
+                    onClick={() => setChartLeague('all')}
+                  >
+                    All Leagues
+                  </Button>
+                  <Button
+                    size="small"
+                    sx={{
+                      background: chartLeague === 'current' ? themeColors.primary : '#2a2a2a',
+                      color: themeColors.text,
+                      fontSize: 10,
+                      fontWeight: 600,
+                      textTransform: 'none',
+                      px: 1.2,
+                      py: 0.4,
+                      borderRadius: 1,
+                      minWidth: 'auto',
+                      '&:hover': { background: chartLeague === 'current' ? themeColors.primary : '#3a3a3a' }
+                    }}
+                    onClick={() => setChartLeague('current')}
+                  >
+                    Current
+                  </Button>
+                </Box>
 
-                  {/* Chart Container with Sticky Y-Axes */}
-                  {(() => {
-                    const activeData = chartData.length > 0 ? chartData : performanceData;
-                    const chartWidth = Math.max(containerWidth, activeData.length * 40);
-                    return (
-                      <Box
-                        sx={{
-                          width: '100%',
-                          display: 'flex',
-                          position: 'relative',
-                          height: { xs: 250, sm: 280, md: 300 },
-                        }}
-                      >
-                        {/* Sticky Left Y-Axis */}
-                        <Box
-                          sx={{
-                            width: 74,
-                            flexShrink: 0,
-                            height: '100%',
-                            background: '#232528',
-                            zIndex: 10,
-                            position: 'relative',
-                          }}
-                        >
-                          <ResponsiveContainer width={74} height="100%">
-                            <ComposedChart
-                              data={chartData.length > 0 ? chartData : performanceData}
-                              margin={{ top: 10, left: 16, right: 0, bottom: groupMode === 'monthly' ? 65 : 75 }}
-                            >
-                              <YAxis
-                                yAxisId="avg"
-                                stroke={themeColors.textDim}
-                                tick={{ fontSize: 10, fill: themeColors.textDim }}
-                                tickFormatter={formatXpWithCommas}
-                                width={58}
-                                tickLine={{ stroke: themeColors.border }}
-                                axisLine={{ stroke: themeColors.border }}
-                                domain={[0, maxTotalPoints]}
-                                label={{ value: 'Total XP', angle: -90, position: 'insideLeft', style: { fill: themeColors.textDim, fontSize: 10, textAnchor: 'middle' } }}
-                              />
-                              <YAxis
-                                yAxisId="cum"
-                                orientation="right"
-                                hide={true}
-                                domain={[0, maxCumulativePoints]}
-                              />
-                              {/* Dummy XAxis to reserve identical bottom spacing */}
-                              <XAxis dataKey="label" tick={false} tickLine={false} axisLine={false} />
-                              {/* Invisible Bar to force Y-axis generation */}
-                              <Bar
-                                yAxisId="avg"
-                                dataKey="totalPoints"
-                                fill="transparent"
-                                stroke="transparent"
-                                opacity={0}
-                                isAnimationActive={false}
-                              />
-                            </ComposedChart>
-                          </ResponsiveContainer>
-                        </Box>
+                {/* Right side - Time grouping toggles */}
+                <Box sx={{ display: 'flex', gap: 0.5 }}>
+                  {['weekly', 'monthly'].map((mode) => (
+                    <Button
+                      key={mode}
+                      size="small"
+                      sx={{
+                        background: groupMode === mode ? themeColors.primary : '#2a2a2a',
+                        color: themeColors.text,
+                        fontSize: 11,
+                        fontWeight: 600,
+                        textTransform: 'capitalize',
+                        px: 1.5,
+                        py: 0.5,
+                        borderRadius: 1,
+                        minWidth: 'auto',
+                        '&:hover': { background: groupMode === mode ? themeColors.primary : '#3a3a3a' }
+                      }}
+                      onClick={() => setGroupMode(mode as 'weekly' | 'monthly')}
+                    >
+                      {mode}
+                    </Button>
+                  ))}
+                </Box>
+              </Box>
 
-                        {/* Scrollable Chart Content */}
-                        <Box
-                          ref={chartScrollRef}
-                          sx={{
-                            flexGrow: 1,
-                            overflowX: 'scroll',
-                            overflowY: 'hidden',
-                            pb: 1,
-                            height: '100%',
-                            '&::-webkit-scrollbar': { height: 8 },
-                            '&::-webkit-scrollbar-track': { background: 'rgba(255,255,255,0.15)', borderRadius: 4 },
-                            '&::-webkit-scrollbar-thumb': {
-                              background: themeColors.primary,
-                              borderRadius: 4,
-                            },
-                          }}
-                        >
-                          <Box
-                            sx={{
-                              width: `${chartWidth}px`,
-                              height: 'calc(100% - 8px)',
-                            }}
-                          >
-                            <ResponsiveContainer width={chartWidth} height="100%">
-                              <ComposedChart
-                                data={chartData.length > 0 ? chartData : performanceData}
-                                margin={{ top: 10, left: 10, right: 10, bottom: groupMode === 'monthly' ? 65 : 75 }}
-                                onClick={(state) => {
-                                  if (state && typeof state.activeTooltipIndex === 'number') {
-                                    const activeData = chartData.length > 0 ? chartData : performanceData;
-                                    const item = activeData[state.activeTooltipIndex];
-                                    if (item && item.year) {
-                                      setActiveYear(item.year);
-                                    }
-                                  }
-                                }}
-                              >
-                                <XAxis
-                                  dataKey="label"
-                                  tick={renderXAxisTick}
-                                  interval={0}
-                                  tickLine={{ stroke: themeColors.border }}
-                                  axisLine={{ stroke: themeColors.border }}
-                                />
-                                <YAxis
-                                  yAxisId="avg"
-                                  hide={true}
-                                  domain={[0, maxTotalPoints]}
-                                />
-                                <YAxis
-                                  yAxisId="cum"
-                                  orientation="right"
-                                  hide={true}
-                                  domain={[0, maxCumulativePoints]}
-                                />
-                                <Tooltip
-                                  isAnimationActive={false}
-                                  wrapperStyle={{ pointerEvents: 'none', zIndex: 1000 }}
-                                  cursor={{ fill: 'rgba(255, 255, 255, 0.05)', pointerEvents: 'none' }}
-                                  useTranslate3d={true}
-                                  content={({ active, payload, label }) => {
-                                    if (!active || !payload || !payload.length) return null;
-                                    const item = payload[0].payload;
-                                    return (
-                                      <Box
-                                        sx={{
-                                          position: isMobile ? 'fixed' : 'relative',
-                                          ...(isMobile ? {
-                                            top: '50%',
-                                            left: '50%',
-                                            transform: 'translate(-50%, -50%)',
-                                            zIndex: 9999,
-                                          } : {}),
-                                          background: themeColors.surfaceAlt,
-                                          border: `1px solid ${themeColors.border}`,
-                                          borderRadius: 1,
-                                          p: 1.5,
-                                          boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
-                                          pointerEvents: 'none',
-                                        }}
-                                      >
-                                        <Typography sx={{ fontWeight: 600, fontSize: 12, mb: 1, color: themeColors.text }}>
-                                          {label} {item?.year ? `(${item.year})` : ''}
-                                        </Typography>
-                                        {payload.map((entry: any, index: number) => {
-                                          const nameStr = String(entry.name || '');
-                                          const displayName = nameStr.includes('Total') || nameStr.includes('Avg')
-                                            ? 'Total XP Points'
-                                            : nameStr.includes('Cumulative')
-                                              ? 'Cumulative XP Points'
-                                              : nameStr;
-                                          return (
-                                            <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                                              <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: entry.color || entry.fill || themeColors.chartLine }} />
-                                              <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
-                                                {displayName}: <span style={{ color: themeColors.text, fontWeight: 'bold' }}>{formatXpWithCommas(entry.value)}</span>
-                                              </Typography>
-                                            </Box>
-                                          );
-                                        })}
-                                      </Box>
-                                    );
-                                  }}
-                                />
+              {/* Chart Title */}
+              <Box sx={{ textAlign: 'center', pt: 2, pb: 1, minHeight: 55, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+                <Typography sx={{
+                  fontSize: 16,
+                  fontWeight: 'bold',
+                  color: themeColors.primary,
+                  textTransform: 'uppercase',
+                  mb: 0.5,
+                  minHeight: 24,
+                  visibility: playerName ? 'visible' : 'hidden'
+                }}>
+                  {playerName || 'PLAYER'}
+                </Typography>
+                <Typography sx={{
+                  fontSize: 14,
+                  fontWeight: 600,
+                  color: themeColors.text,
+                  textTransform: 'uppercase',
+                  letterSpacing: 0.5
+                }}>
+                  XP Performance Time Series
+                </Typography>
+              </Box>
 
-                                {/* Bars for average points - Green/Teal */}
-                                <Bar
-                                  yAxisId="avg"
-                                  dataKey="totalPoints"
-                                  fill={themeColors.chartBar}
-                                  name="Total XP Points"
-                                  maxBarSize={35}
-                                  radius={[3, 3, 0, 0]}
-                                  isAnimationActive={false}
-                                />
-
-                                {/* Line for cumulative points - Magenta/Pink */}
-                                <Line
-                                  yAxisId="cum"
-                                  type="monotone"
-                                  dataKey="cumulativePoints"
-                                  name="Cumulative XP Points"
-                                  stroke={themeColors.chartLine}
-                                  strokeWidth={2}
-                                  dot={{ r: 3, stroke: themeColors.chartLine, strokeWidth: 1, fill: themeColors.chartLine }}
-                                  activeDot={{ r: 5, stroke: '#fff', strokeWidth: 2, fill: themeColors.chartLine }}
-                                  isAnimationActive={false}
-                                />
-                              </ComposedChart>
-                            </ResponsiveContainer>
-                          </Box>
-                        </Box>
-
-                        {/* Sticky Right Y-Axis */}
-                        <Box
-                          sx={{
-                            width: 88,
-                            flexShrink: 0,
-                            height: '100%',
-                            background: '#232528',
-                            zIndex: 10,
-                            position: 'relative',
-                          }}
-                        >
-                          <ResponsiveContainer width={88} height="100%">
-                            <ComposedChart
-                              data={chartData.length > 0 ? chartData : performanceData}
-                              margin={{ top: 10, left: 0, right: 18, bottom: groupMode === 'monthly' ? 65 : 75 }}
-                            >
-                              <YAxis
-                                yAxisId="avg"
-                                hide={true}
-                                domain={[0, maxTotalPoints]}
-                              />
-                              <YAxis
-                                yAxisId="cum"
-                                orientation="right"
-                                stroke={themeColors.textDim}
-                                tick={{ fontSize: 10, fill: themeColors.textDim }}
-                                tickFormatter={formatXpWithCommas}
-                                width={70}
-                                tickLine={{ stroke: themeColors.border }}
-                                axisLine={{ stroke: themeColors.border }}
-                                domain={[0, maxCumulativePoints]}
-                                tickCount={5}
-                                ticks={cumulativeTicks}
-                                label={{ value: 'Cumulative XP', angle: 90, position: 'insideRight', style: { fill: themeColors.textDim, fontSize: 10, textAnchor: 'middle' } }}
-                              />
-                              {/* Dummy XAxis to reserve identical bottom spacing */}
-                              <XAxis dataKey="label" tick={false} tickLine={false} axisLine={false} />
-                              {/* Invisible Line to force Y-axis generation */}
-                              <Line
-                                yAxisId="cum"
-                                type="monotone"
-                                dataKey="cumulativePoints"
-                                stroke="transparent"
-                                fill="transparent"
-                                opacity={0}
-                                dot={false}
-                                isAnimationActive={false}
-                              />
-                            </ComposedChart>
-                          </ResponsiveContainer>
-                        </Box>
-                      </Box>
-                    );
-                  })()}
-
-                  {/* Chart horizontal scroll indicator (mobile only message) */}
-                  {chartHasHorizontalOverflow && (
+              {/* Chart Container with Sticky Y-Axes */}
+              {(() => {
+                const activeData = chartData.length > 0 ? chartData : performanceData;
+                const chartWidth = Math.max(containerWidth, activeData.length * 40);
+                return (
+                  <Box
+                    sx={{
+                      width: '100%',
+                      display: 'flex',
+                      position: 'relative',
+                      height: { xs: 250, sm: 280, md: 300 },
+                    }}
+                  >
+                    {/* Sticky Left Y-Axis */}
                     <Box
                       sx={{
-                        pl: '74px',
-                        pr: '88px',
-                        mt: -4,
-                        pb: 2,
-                        display: { xs: 'block', sm: 'none' },
+                        width: 74,
+                        flexShrink: 0,
+                        height: '100%',
+                        background: '#232528',
+                        zIndex: 10,
+                        position: 'relative',
                       }}
                     >
-                      <Typography sx={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.75)', textAlign: 'center' }}>
-                        Scroll chart left/right from the date labels
-                      </Typography>
+                      <ResponsiveContainer width={74} height="100%">
+                        <ComposedChart
+                          data={chartData.length > 0 ? chartData : performanceData}
+                          margin={{ top: 10, left: 16, right: 0, bottom: groupMode === 'monthly' ? 65 : 75 }}
+                        >
+                          <YAxis
+                            yAxisId="avg"
+                            stroke={themeColors.textDim}
+                            tick={{ fontSize: 10, fill: themeColors.textDim }}
+                            tickFormatter={formatXpWithCommas}
+                            width={58}
+                            tickLine={{ stroke: themeColors.border }}
+                            axisLine={{ stroke: themeColors.border }}
+                            domain={[0, maxTotalPoints]}
+                            label={{ value: 'Total XP', angle: -90, position: 'insideLeft', style: { fill: themeColors.textDim, fontSize: 10, textAnchor: 'middle' } }}
+                          />
+                          <YAxis
+                            yAxisId="cum"
+                            orientation="right"
+                            hide={true}
+                            domain={[0, maxCumulativePoints]}
+                          />
+                          {/* Dummy XAxis to reserve identical bottom spacing */}
+                          <XAxis dataKey="label" tick={false} tickLine={false} axisLine={false} />
+                          {/* Invisible Bar to force Y-axis generation */}
+                          <Bar
+                            yAxisId="avg"
+                            dataKey="totalPoints"
+                            fill="transparent"
+                            stroke="transparent"
+                            opacity={0}
+                            isAnimationActive={false}
+                          />
+                        </ComposedChart>
+                      </ResponsiveContainer>
                     </Box>
-                  )}
 
-                  {/* Legend */}
-                  <Box sx={{
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: { xs: 2, sm: 3 },
-                    px: 1.5,
-                    pb: 2,
-                    pt: 2,
-                    backgroundColor: '#383a3f',
-                    borderTop: `1px solid ${themeColors.border}`,
-                  }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      <Box sx={{ width: 14, height: 10, borderRadius: 1, background: themeColors.chartBar }} />
-                      <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
-                        {getCms('page_player_career_total_xp_legend', 'Total XP Points')}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      <Box sx={{ width: 14, height: 3, borderRadius: 1, background: themeColors.chartLine }} />
-                      <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
-                        {getCms('page_player_career_cumulative_xp_legend', 'Cumulative XP Points')}
-                      </Typography>
-                    </Box>
-                    {chartLeague === 'all' && (!filters.year || filters.year === 'all') && careerTotalXp > 0 && (() => {
-                      const activeData = chartData.length > 0 ? chartData : performanceData;
-                      const latestMatchCumulative = activeData.length > 0 ? toStatNumber(activeData[activeData.length - 1]?.cumulativePoints) : 0;
-                      if (careerTotalXp <= latestMatchCumulative) return null;
-                      return (
-                        <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
-                          Career Total XP (incl. achievements): <span style={{ color: themeColors.text, fontWeight: 700 }}>{formatXpWithCommas(careerTotalXp)}</span>
-                        </Typography>
-                      );
-                    })()}
-                  </Box>
-                </Box>
-              </GlassCard>
-
-              {/* Influence and Win/Loss Row */}
-              <Grid container spacing={2} sx={{ mb: 3 }}>
-                {/* Influence Radar Chart */}
-                <Grid item xs={12} md={6}>
-                  <GlassCard sx={{ background: '#27292d' }}>
-                    {/* Header with toggle */}
-                    <Box sx={{
-                      display: 'flex',
-                      justifyContent: 'flex-start',
-                      alignItems: 'center',
-                      p: 1.5,
-                      borderBottom: `1px solid ${themeColors.border}`,
-                      flexWrap: 'wrap',
-                      gap: 0.5
-                    }}>
-                      <Button
-                        size="small"
+                    {/* Scrollable Chart Content */}
+                    <Box
+                      ref={chartScrollRef}
+                      sx={{
+                        flexGrow: 1,
+                        overflowX: 'scroll',
+                        overflowY: 'hidden',
+                        pb: 1,
+                        height: '100%',
+                        '&::-webkit-scrollbar': { height: 8 },
+                        '&::-webkit-scrollbar-track': { background: 'rgba(255,255,255,0.15)', borderRadius: 4 },
+                        '&::-webkit-scrollbar-thumb': {
+                          background: themeColors.primary,
+                          borderRadius: 4,
+                        },
+                      }}
+                    >
+                      <Box
                         sx={{
-                          background: influenceLeague === 'all' ? themeColors.primary : '#2a2a2a',
-                          color: themeColors.text,
-                          fontSize: 10,
-                          fontWeight: 600,
-                          textTransform: 'none',
-                          px: 1.2,
-                          py: 0.4,
-                          borderRadius: 1,
-                          minWidth: 'auto',
-                          '&:hover': { background: influenceLeague === 'all' ? themeColors.primary : '#3a3a3a' }
+                          width: `${chartWidth}px`,
+                          height: 'calc(100% - 8px)',
                         }}
-                        onClick={() => setInfluenceLeague('all')}
                       >
-                        {getCms('page_player_career_influence_all_leagues_btn', 'All Leagues')}
-                      </Button>
-                      <Button
-                        size="small"
-                        sx={{
-                          background: influenceLeague === 'current' ? themeColors.primary : '#2a2a2a',
-                          color: themeColors.text,
-                          fontSize: 10,
-                          fontWeight: 600,
-                          textTransform: 'none',
-                          px: 1.2,
-                          py: 0.4,
-                          borderRadius: 1,
-                          minWidth: 'auto',
-                          '&:hover': { background: influenceLeague === 'current' ? themeColors.primary : '#3a3a3a' }
-                        }}
-                        onClick={() => setInfluenceLeague('current')}
-                      >
-                        {getCms('page_player_career_influence_current_btn', 'Current')}
-                      </Button>
-                    </Box>
-
-                    <CardContent sx={{ p: 2, pt: 1, pb: 1 }}>
-                      {/* Title */}
-                      <Typography sx={{
-                        fontSize: 14,
-                        fontWeight: 'bold',
-                        color: themeColors.text,
-                        textAlign: 'center',
-                        textTransform: 'uppercase',
-                        mb: 1
-                      }}>
-                        {getCms('page_player_career_influence_title', 'INFLUENCE')}
-                      </Typography>
-
-                      <Box sx={{ height: 160 }}>
-                        <ResponsiveContainer width="100%" height="100%">
-                          <RadarChart
-                            data={influenceRadarData}
-                            outerRadius={55}
-                            margin={{ top: 5, right: 5, bottom: 5, left: 5 }}
+                        <ResponsiveContainer width={chartWidth} height="100%">
+                          <ComposedChart
+                            data={chartData.length > 0 ? chartData : performanceData}
+                            margin={{ top: 10, left: 10, right: 10, bottom: groupMode === 'monthly' ? 65 : 75 }}
+                            onClick={(state) => {
+                              if (state && typeof state.activeTooltipIndex === 'number') {
+                                const activeData = chartData.length > 0 ? chartData : performanceData;
+                                const item = activeData[state.activeTooltipIndex];
+                                if (item && item.year) {
+                                  setActiveYear(item.year);
+                                }
+                              }
+                            }}
                           >
-                            <PolarGrid
-                              gridType="polygon"
-                              stroke={themeColors.border}
-                              strokeWidth={1}
+                            <XAxis
+                              dataKey="label"
+                              tick={renderXAxisTick}
+                              interval={0}
+                              tickLine={{ stroke: themeColors.border }}
+                              axisLine={{ stroke: themeColors.border }}
                             />
-                            <PolarAngleAxis
-                              dataKey="metric"
-                              tick={{ fontSize: 8, fill: themeColors.textDim }}
-                              tickSize={8}
-                              reversed={false}
-                              scale="auto"
+                            <YAxis
+                              yAxisId="avg"
+                              hide={true}
+                              domain={[0, maxTotalPoints]}
                             />
-                            <PolarRadiusAxis
-                              tick={{ fontSize: 7, fill: themeColors.textFaint }}
-                              tickCount={5}
-                              angle={90}
-                              allowDecimals={false}
-                              domain={[0, 'dataMax + 1']}
-                            />
-
-                            {/* Player Data - Green */}
-                            <Radar
-                              name={playerName || 'Player'}
-                              dataKey={playerName || 'Player'}
-                              stroke={themeColors.chartBar}
-                              fill={themeColors.chartBar}
-                              fillOpacity={0.2}
-                              strokeWidth={2}
-                              dot={{ r: 2, fill: themeColors.chartBar }}
-                              isAnimationActive={false}
-                            />
-
-                            {/* League Average - Pink */}
-                            <Radar
-                              name="League Avg"
-                              dataKey="League Avg"
-                              stroke={themeColors.pink}
-                              fill={themeColors.pink}
-                              fillOpacity={0.2}
-                              strokeWidth={2}
-                              dot={{ r: 2, fill: themeColors.pink }}
-                              isAnimationActive={false}
-                            />
-
-                            <Tooltip
-                              isAnimationActive={false}
-                              wrapperStyle={{ pointerEvents: 'none', zIndex: 1000 }}
-                              useTranslate3d={true}
-                              contentStyle={{
-                                background: themeColors.surfaceAlt,
-                                border: `1px solid ${themeColors.border}`,
-                                borderRadius: 4,
-                                color: themeColors.text,
-                                fontSize: 10,
-                                pointerEvents: 'none',
-                              }}
-                            />
-                          </RadarChart>
-                        </ResponsiveContainer>
-                      </Box>
-                    </CardContent>
-                    <Box sx={{
-                      display: 'flex',
-                      justifyContent: 'center',
-                      gap: 3,
-                      pb: 2,
-                      pt: 2,
-                      backgroundColor: '#383a3f',
-                      borderTop: `1px solid ${themeColors.border}`,
-                    }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <Box sx={{ width: 10, height: 3, backgroundColor: themeColors.chartBar, borderRadius: 1 }} />
-                        <Typography sx={{ fontSize: 10, color: themeColors.textDim }}>
-                          {playerName || 'Player'}
-                        </Typography>
-                      </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <Box sx={{ width: 10, height: 3, backgroundColor: themeColors.pink, borderRadius: 1 }} />
-                        <Typography sx={{ fontSize: 10, color: themeColors.textDim }}>
-                          {getCms('page_player_career_table_header_league_avg', 'League Average')}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </GlassCard>
-                </Grid>
-
-                {/* Win/Loss Pie Chart */}
-                <Grid item xs={12} md={6}>
-                  <GlassCard sx={{ background: '#27292d' }}>
-                    {/* Header with toggle */}
-                    <Box sx={{
-                      display: 'flex',
-                      justifyContent: 'flex-start',
-                      alignItems: 'center',
-                      p: 1.5,
-
-                      borderBottom: `1px solid ${themeColors.border}`,
-                      flexWrap: 'wrap',
-                      gap: 0.5
-                    }}>
-                      <Button
-                        size="small"
-                        sx={{
-                          background: winLossLeague === 'all' ? themeColors.primary : '#2a2a2a',
-                          color: themeColors.text,
-                          fontSize: 10,
-                          fontWeight: 600,
-                          textTransform: 'none',
-                          px: 1.2,
-                          py: 0.4,
-                          borderRadius: 1,
-                          minWidth: 'auto',
-                          '&:hover': { background: winLossLeague === 'all' ? themeColors.primary : '#3a3a3a' }
-                        }}
-                        onClick={() => setWinLossLeague('all')}
-                      >
-                        {getCms('page_player_career_influence_all_leagues_btn', 'All Leagues')}
-                      </Button>
-                      <Button
-                        size="small"
-                        sx={{
-                          background: winLossLeague === 'current' ? themeColors.primary : '#2a2a2a',
-                          color: themeColors.text,
-                          fontSize: 10,
-                          fontWeight: 600,
-                          textTransform: 'none',
-                          px: 1.2,
-                          py: 0.4,
-                          borderRadius: 1,
-                          minWidth: 'auto',
-                          '&:hover': { background: winLossLeague === 'current' ? themeColors.primary : '#3a3a3a' }
-                        }}
-                        onClick={() => setWinLossLeague('current')}
-                      >
-                        {getCms('page_player_career_influence_current_btn', 'Current')}
-                      </Button>
-                    </Box>
-
-                    <CardContent sx={{ p: 2, pt: 1, pb: 1 }}>
-                      {/* Title */}
-                      <Typography sx={{
-                        fontSize: 14,
-                        fontWeight: 'bold',
-                        color: themeColors.text,
-                        textAlign: 'center',
-                        textTransform: 'uppercase',
-                        mb: 1
-                      }}>
-                        {getCms('page_player_career_winloss_title', 'WON/LOSS/DRAW')}
-                      </Typography>
-
-                      <Box sx={{ height: 160, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <ResponsiveContainer width="100%" height="100%">
-                          <PieChart>
-                            <Pie
-                              data={actualWinLossData}
-                              dataKey="value"
-                              nameKey="name"
-                              cx="50%"
-                              cy="50%"
-                              outerRadius={55}
-                              paddingAngle={2}
-                              startAngle={90}
-                              endAngle={450}
-                              label={false}
-                              labelLine={false}
-                              isAnimationActive={false}
-                              activeShape={false}
+                            <YAxis
+                              yAxisId="cum"
+                              orientation="right"
+                              hide={true}
+                              domain={[0, maxCumulativePoints]}
                             />
                             <Tooltip
                               isAnimationActive={false}
                               wrapperStyle={{ pointerEvents: 'none', zIndex: 1000 }}
+                              cursor={{ fill: 'rgba(255, 255, 255, 0.05)', pointerEvents: 'none' }}
                               useTranslate3d={true}
-                              content={({ active, payload }: any) => {
+                              content={({ active, payload, label }) => {
                                 if (!active || !payload || !payload.length) return null;
-                                const entry = payload[0];
-                                const item = entry.payload;
-                                const name = entry.name;
-                                const value = entry.value;
-                                const color = item.color || entry.color || themeColors.text;
+                                const item = payload[0].payload;
                                 return (
                                   <Box
                                     sx={{
+                                      position: isMobile ? 'fixed' : 'relative',
+                                      ...(isMobile ? {
+                                        top: '50%',
+                                        left: '50%',
+                                        transform: 'translate(-50%, -50%)',
+                                        zIndex: 9999,
+                                      } : {}),
                                       background: themeColors.surfaceAlt,
                                       border: `1px solid ${themeColors.border}`,
                                       borderRadius: 1,
-                                      p: 1.2,
+                                      p: 1.5,
                                       boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
                                       pointerEvents: 'none',
                                     }}
                                   >
-                                    <Typography
-                                      sx={{
-                                        fontSize: 11,
-                                        fontWeight: 700,
-                                        color: color,
-                                        textTransform: 'uppercase',
-                                      }}
-                                    >
-                                      {name} : {value}%
+                                    <Typography sx={{ fontWeight: 600, fontSize: 12, mb: 1, color: themeColors.text }}>
+                                      {label} {item?.year ? `(${item.year})` : ''}
                                     </Typography>
+                                    {payload.map((entry: any, index: number) => {
+                                      const nameStr = String(entry.name || '');
+                                      const displayName = nameStr.includes('Total') || nameStr.includes('Avg')
+                                        ? 'Total XP Points'
+                                        : nameStr.includes('Cumulative')
+                                          ? 'Cumulative XP Points'
+                                          : nameStr;
+                                      return (
+                                        <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                                          <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: entry.color || entry.fill || themeColors.chartLine }} />
+                                          <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
+                                            {displayName}: <span style={{ color: themeColors.text, fontWeight: 'bold' }}>{formatXpWithCommas(entry.value)}</span>
+                                          </Typography>
+                                        </Box>
+                                      );
+                                    })}
                                   </Box>
                                 );
                               }}
                             />
-                          </PieChart>
+
+                            {/* Bars for average points - Green/Teal */}
+                            <Bar
+                              yAxisId="avg"
+                              dataKey="totalPoints"
+                              fill={themeColors.chartBar}
+                              name="Total XP Points"
+                              maxBarSize={35}
+                              radius={[3, 3, 0, 0]}
+                              isAnimationActive={false}
+                            />
+
+                            {/* Line for cumulative points - Magenta/Pink */}
+                            <Line
+                              yAxisId="cum"
+                              type="monotone"
+                              dataKey="cumulativePoints"
+                              name="Cumulative XP Points"
+                              stroke={themeColors.chartLine}
+                              strokeWidth={2}
+                              dot={{ r: 3, stroke: themeColors.chartLine, strokeWidth: 1, fill: themeColors.chartLine }}
+                              activeDot={{ r: 5, stroke: '#fff', strokeWidth: 2, fill: themeColors.chartLine }}
+                              isAnimationActive={false}
+                            />
+                          </ComposedChart>
                         </ResponsiveContainer>
                       </Box>
-
-                    </CardContent>
-                    <Box sx={{
-                      display: 'flex',
-                      justifyContent: 'center',
-                      gap: 2,
-                      pb: 2,
-                      pt: 2,
-                      backgroundColor: '#383a3f',
-                      borderTop: `1px solid ${themeColors.border}`,
-                    }}>
-                      {actualWinLossData.map((entry: any, index: number) => (
-                        <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                          <Box sx={{
-                            width: 10, height: 10, borderRadius: '50%',
-                            backgroundColor: entry.color
-                          }} />
-                          <Typography sx={{ fontSize: 10, color: themeColors.textDim }}>
-                            {entry.name} {entry.value}%
-                          </Typography>
-                        </Box>
-                      ))}
                     </Box>
-                  </GlassCard>
-                </Grid>
-              </Grid>
 
-              {/* IMPACT Section */}
-              <GlassCard sx={{ mb: 3, background: '#232427' }}>
-                {/* Orange Header */}
-                <Box sx={{
-                  // background: themeColors.primary, 
-                  px: 2,
-                  py: 1,
-
-                  borderRadius: '8px 8px 0 0'
-                }}>
-                  <Typography sx={{
-                    fontSize: { xs: 14, md: 16 },
-                    fontWeight: 'bold',
-                    color: themeColors.text,
-                    pl: { xs: 1.5, md: 5 },
-                    pt: 1,
-                    textTransform: 'uppercase'
-                  }}>
-                    {getCms('page_player_career_impact_title', 'IMPACT')}
-                  </Typography>
-                </Box>
-
-                <Box sx={{ p: 2 }}>
-                  <Grid container spacing={2} alignItems="flex-start">
-                    {/* Tables Container */}
-                    <Grid item xs={12} md={12} sx={{ px: { xs: 1, md: 0 } }}>
-                      {/* First Table - Expected Per Match */}
-                      <Table
-                        size="small"
-                        sx={{
-                          mb: 2,
-                          width: '100%',
-                          tableLayout: 'fixed',
-                          '& .MuiTableCell-root:first-of-type': { pl: { xs: 1.2, md: 5 } },
-                        }}
-                      >
-                        <TableHead>
-                          <TableRow sx={{ backgroundColor: '#202124' }}>
-                            <TableCell sx={{ width: { xs: '48%', md: '55%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_metric', 'Metric')}</TableCell>
-                            <TableCell align="center" sx={{ width: { xs: '22%', md: '22.5%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_your_stats', 'Your Stats')}</TableCell>
-                            <TableCell align="center" sx={{ width: { xs: '30%', md: '22.5%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_league_avg', 'League Average')}</TableCell>
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
-                          {(() => {
-                            const current = yourStats;
-                            const totalMatches = current.n;
-                            const expectedGoalsPerMatch = totalMatches > 0 ? current.goals / totalMatches : 0;
-                            const expectedAssistsPerMatch = totalMatches > 0 ? current.assists / totalMatches : 0;
-                            const expectedCleanSheetsPerMatch = totalMatches > 0 ? current.cleanSheets / totalMatches : 0;
-                            const winRate = current.winRate;
-
-                            const impactRowsFromApi = careerDashboardData?.impactRows as Array<any> | undefined;
-                            const xgApi = impactRowsFromApi?.find((r) => r.metric?.includes('xG') || r.metric?.includes('goal'));
-                            const xaApi = impactRowsFromApi?.find((r) => r.metric?.includes('xA') || r.metric?.includes('assist'));
-                            const xcsApi = impactRowsFromApi?.find((r) => r.metric?.includes('xCS') || r.metric?.includes('Clean Sheet'));
-                            const wrApi = impactRowsFromApi?.find((r) => r.metric?.includes('Win rate') || r.metric?.includes('win'));
-
-                            const leagueAverage = currentImpactLeagueAvg || createEmptyLeagueMetrics();
-
-                            const displayXg = xgApi?.leagueAverage !== undefined ? xgApi.leagueAverage : formatStatDecimal(leagueAverage.expectedGoals !== undefined ? leagueAverage.expectedGoals : leagueAverage.goals);
-                            const displayXa = xaApi?.leagueAverage !== undefined ? xaApi.leagueAverage : formatStatDecimal(leagueAverage.expectedAssists !== undefined ? leagueAverage.expectedAssists : leagueAverage.assists);
-                            const displayXcs = xcsApi?.leagueAverage !== undefined ? xcsApi.leagueAverage : formatStatDecimal(leagueAverage.expectedCleanSheets !== undefined ? leagueAverage.expectedCleanSheets : leagueAverage.cleanSheets);
-                            const displayWinRate = wrApi?.leagueAverage !== undefined ? wrApi.leagueAverage : (leagueAverage.winRate !== undefined ? `${leagueAverage.winRate.toFixed(0)}%` : '-');
-
-                            return (
-                              <>
-                                <TableRow>
-                                  <TableCell sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{getCms('page_player_career_xg_label', 'Expected to score a goal (xG)')}</TableCell>
-                                  <TableCell align="center" sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{formatStatDecimal(expectedGoalsPerMatch)}</TableCell>
-                                  <TableCell align="center" sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{displayXg}</TableCell>
-                                </TableRow>
-                                <TableRow>
-                                  <TableCell sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{getCms('page_player_career_xa_label', 'Expected to assist a goal (xA)')}</TableCell>
-                                  <TableCell align="center" sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{formatStatDecimal(expectedAssistsPerMatch)}</TableCell>
-                                  <TableCell align="center" sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{displayXa}</TableCell>
-                                </TableRow>
-                                <TableRow>
-                                  <TableCell sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{getCms('page_player_career_xcs_label', 'Expected to keep Clean Sheet (xCS)')}</TableCell>
-                                  <TableCell align="center" sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{formatStatDecimal(expectedCleanSheetsPerMatch)}</TableCell>
-                                  <TableCell align="center" sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{displayXcs}</TableCell>
-                                </TableRow>
-                                <TableRow sx={{ bgcolor: '#383a3e' }}>
-                                  <TableCell sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, bgcolor: '#383a3e' }}>{getCms('page_player_career_winrate_label', 'Win rate')}</TableCell>
-                                  <TableCell align="center" sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, bgcolor: '#383a3e' }}>{winRate.toFixed(0)}%</TableCell>
-                                  <TableCell align="center" sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, bgcolor: '#383a3e' }}>
-                                    {displayWinRate}
-                                  </TableCell>
-                                </TableRow>
-                              </>
-                            );
-                          })()}
-                        </TableBody>
-                      </Table>
-
-                      {/* Second Table - Actual Stats */}
-                      <Table
-                        size="small"
-                        sx={{
-                          width: '100%',
-                          tableLayout: 'fixed',
-                          '& .MuiTableCell-root:first-of-type': { pl: { xs: 1.2, md: 5 } },
-                        }}
-                      >
-                        <TableHead>
-                          <TableRow sx={{ backgroundColor: '#202124' }}>
-                            <TableCell sx={{ width: { xs: '48%', md: '55%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_metric', 'Metric')}</TableCell>
-                            <TableCell align="center" sx={{ width: { xs: '22%', md: '22.5%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_your_stats', 'Your Stats')}</TableCell>
-                            <TableCell align="center" sx={{ width: { xs: '30%', md: '22.5%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_league_avg', 'League Average')}</TableCell>
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
-                          {(() => {
-                            return leagueComparisonRows.map((row) => {
-                              const isContribution = row.metric === 'Game Contribution Index';
-                              return (
-                                <TableRow key={row.metric} sx={isContribution ? { bgcolor: '#383a3e' } : undefined}>
-                                  <TableCell
-                                    sx={{
-                                      fontSize: 11,
-                                      py: 0.8,
-                                      color: themeColors.text,
-                                      borderBottom: `1px solid ${themeColors.border}`,
-                                      ...(isContribution ? { bgcolor: '#383a3e' } : {})
-                                    }}
-                                  >
-                                    {getMetricCmsLabel(row.metric)}
-                                  </TableCell>
-                                  <TableCell
-                                    align="center"
-                                    sx={{
-                                      fontSize: 11,
-                                      py: 0.8,
-                                      color: themeColors.text,
-                                      borderBottom: `1px solid ${themeColors.border}`,
-                                      ...(isContribution ? { bgcolor: '#383a3e' } : {})
-                                    }}
-                                  >
-                                    {row.yourDisplay}
-                                  </TableCell>
-                                  <TableCell
-                                    align="center"
-                                    sx={{
-                                      fontSize: 11,
-                                      py: 0.8,
-                                      color: row.leagueAverage > 0 ? themeColors.text : themeColors.textDim,
-                                      borderBottom: `1px solid ${themeColors.border}`,
-                                      ...(isContribution ? { bgcolor: '#383a3e' } : {})
-                                    }}
-                                  >
-                                    {row.leagueDisplay}
-                                  </TableCell>
-                                </TableRow>
-                              );
-                            });
-                          })()}
-                        </TableBody>
-                      </Table>
-                    </Grid>
-                  </Grid>
-                </Box>
-              </GlassCard>
-
-              {/* YOUR TOP STRENGTHS Section */}
-              <GlassCard sx={{ mb: 3, background: '#27292d' }}>
-                {/* Orange Header */}
-                <Box sx={{
-                  // background: '#202124', 
-                  px: 2,
-                  py: 1,
-                  borderRadius: '8px 8px 0 0'
-                }}>
-                  <Typography sx={{
-                    fontSize: 14,
-                    fontWeight: 'bold',
-                    color: themeColors.text,
-                    pl: { xs: 1.5, md: 5 },
-                    pt: 1,
-                    textTransform: 'uppercase'
-                  }}>
-                    {getCms('page_player_career_strengths_title', 'YOUR TOP STRENGTHS')}
-                  </Typography>
-                </Box>
-
-                <Box sx={{ p: 2 }}>
-                  <Grid container spacing={2} alignItems="flex-start">
-                    <Grid item xs={12} md={12} sx={{ px: { xs: 1, md: 0 } }}>
-                      <Table
-                        size="small"
-                        sx={{
-                          width: '100%',
-                          tableLayout: 'fixed',
-                          '& .MuiTableCell-root:first-of-type': { pl: { xs: 1.2, md: 5 } },
-                        }}
-                      >
-                        <TableHead>
-                          <TableRow sx={{ backgroundColor: '#202124' }}>
-                            <TableCell sx={{ width: { xs: '48%', md: '55%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_metric', 'Metric')}</TableCell>
-                            <TableCell align="center" sx={{ width: { xs: '22%', md: '22.5%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_your_stats', 'Your Stats')}</TableCell>
-                            <TableCell align="center" sx={{ width: { xs: '30%', md: '22.5%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_league_avg', 'League Average')}</TableCell>
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
-                          {topStrengthRows.length === 0 ? (
-                            <TableRow>
-                              <TableCell colSpan={3} align="center" sx={{ fontSize: { xs: 10, md: 11 }, py: 2, color: themeColors.textDim, borderBottom: `1px solid ${themeColors.border}` }}>
-                                {getCms('page_player_career_strengths_empty', 'No strengths identified yet. Play more matches to unlock your strengths.')}
-                              </TableCell>
-                            </TableRow>
-                          ) : (
-                            topStrengthRows.map((row) => {
-                              return (
-                                <TableRow key={row.metric}>
-                                  <TableCell sx={{ fontSize: { xs: 10, md: 11 }, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{getMetricCmsLabel(row.metric)}</TableCell>
-                                  <TableCell align="center" sx={{ fontSize: { xs: 10, md: 11 }, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{row.yourDisplay}</TableCell>
-                                  <TableCell align="center" sx={{ py: 0.8, borderBottom: `1px solid ${themeColors.border}` }}>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5 }}>
-                                      <Typography sx={{ fontSize: { xs: 10, md: 11 }, color: row.leagueAverage > 0 ? themeColors.text : themeColors.textDim }}>
-                                        {row.leagueDisplay}
-                                      </Typography>
-                                    </Box>
-                                  </TableCell>
-                                </TableRow>
-                              );
-                            })
-                          )}
-                        </TableBody>
-                      </Table>
-                      {topStrengthNote && (
-                        <Typography sx={{ fontSize: 11, mt: 1.5, pl: { xs: 1.5, md: 5 }, color: themeColors.textDim }}>
-                          {topStrengthNote}
-                        </Typography>
-                      )}
-                      {strongestNarrative && (
-                        <Box
-                          sx={{
-                            mt: 2,
-                            mx: { xs: 1.2, md: 5 },
-                            p: 2,
-                            borderRadius: 1,
-                            background: 'linear-gradient(135deg, rgba(76,175,80,0.12) 0%, rgba(76,175,80,0.06) 100%)',
-                            border: '1px solid rgba(76,175,80,0.3)',
-                            borderLeft: '4px solid #4CAF50',
-                          }}
+                    {/* Sticky Right Y-Axis */}
+                    <Box
+                      sx={{
+                        width: 88,
+                        flexShrink: 0,
+                        height: '100%',
+                        background: '#232528',
+                        zIndex: 10,
+                        position: 'relative',
+                      }}
+                    >
+                      <ResponsiveContainer width={88} height="100%">
+                        <ComposedChart
+                          data={chartData.length > 0 ? chartData : performanceData}
+                          margin={{ top: 10, left: 0, right: 18, bottom: groupMode === 'monthly' ? 65 : 75 }}
                         >
-                          <Typography
-                            sx={{
-                              fontSize: 10,
-                              fontWeight: 'bold',
-                              color: '#4CAF50',
-                              textTransform: 'uppercase',
-                              letterSpacing: 0.5,
-                              mb: 0.5,
-                            }}
-                          >
-                            {getCms('page_player_career_key_insight_title', 'Key Insight / Top Strength')}
-                          </Typography>
-                          <Typography
-                            sx={{
-                              fontSize: 12,
-                              fontWeight: 500,
-                              color: '#fff',
-                              lineHeight: 1.4,
-                            }}
-                          >
-                            {strongestNarrative.message}
-                          </Typography>
-                        </Box>
-                      )}
-                    </Grid>
-                  </Grid>
-                </Box>
-              </GlassCard>
+                          <YAxis
+                            yAxisId="avg"
+                            hide={true}
+                            domain={[0, maxTotalPoints]}
+                          />
+                          <YAxis
+                            yAxisId="cum"
+                            orientation="right"
+                            stroke={themeColors.textDim}
+                            tick={{ fontSize: 10, fill: themeColors.textDim }}
+                            tickFormatter={formatXpWithCommas}
+                            width={70}
+                            tickLine={{ stroke: themeColors.border }}
+                            axisLine={{ stroke: themeColors.border }}
+                            domain={[0, maxCumulativePoints]}
+                            tickCount={5}
+                            ticks={cumulativeTicks}
+                            label={{ value: 'Cumulative XP', angle: 90, position: 'insideRight', style: { fill: themeColors.textDim, fontSize: 10, textAnchor: 'middle' } }}
+                          />
+                          {/* Dummy XAxis to reserve identical bottom spacing */}
+                          <XAxis dataKey="label" tick={false} tickLine={false} axisLine={false} />
+                          {/* Invisible Line to force Y-axis generation */}
+                          <Line
+                            yAxisId="cum"
+                            type="monotone"
+                            dataKey="cumulativePoints"
+                            stroke="transparent"
+                            fill="transparent"
+                            opacity={0}
+                            dot={false}
+                            isAnimationActive={false}
+                          />
+                        </ComposedChart>
+                      </ResponsiveContainer>
+                    </Box>
+                  </Box>
+                );
+              })()}
 
-              {/* FOCUS AREA Section (private: only when viewing your own dashboard) */}
-              {canViewPersonalSections && (
+              {/* Chart horizontal scroll indicator (mobile only message) */}
+              {chartHasHorizontalOverflow && (
                 <Box
                   sx={{
-                    mt: 3,
-                    mx: { xs: 1.2, md: 5 },
-                    p: 2,
-                    borderRadius: 1,
-                    background: 'linear-gradient(135deg, rgba(229,106,22,0.12) 0%, rgba(207,35,38,0.12) 100%)',
-                    border: '1px solid rgba(229,106,22,0.3)',
-                    borderLeft: `4px solid ${themeColors.primary}`,
-                    mb: 3,
+                    pl: '74px',
+                    pr: '88px',
+                    mt: -4,
+                    pb: 2,
+                    display: { xs: 'block', sm: 'none' },
                   }}
                 >
-                  <Typography
-                    sx={{
-                      fontSize: 10,
-                      fontWeight: 'bold',
-                      color: themeColors.primary,
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                      mb: 0.5,
-                    }}
-                  >
-                    {getCms('page_player_career_focus_title', 'FOCUS AREA')}
-                  </Typography>
-                  <Typography
-                    sx={{
-                      fontSize: 12,
-                      fontWeight: 500,
-                      color: '#fff',
-                      lineHeight: 1.4,
-                    }}
-                  >
-                    {focusSuggestion}
+                  <Typography sx={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.75)', textAlign: 'center' }}>
+                    Scroll chart left/right from the date labels
                   </Typography>
                 </Box>
               )}
 
-              {/* Play Best With + Rivalries */}
-              <Box sx={{ mb: 2 }}>
-                <Typography sx={{
-                  fontSize: 13,
-                  fontWeight: 'bold',
-                  mb: 1,
-                  textAlign: 'center',
-                  lineHeight: 1.45,
-                  color: themeColors.text
-                }}>
-                  {topTeammateLine}
-                </Typography>
-
-                <Typography sx={{
-                  fontSize: 13,
-                  fontWeight: 'bold',
-                  textAlign: 'center',
-                  lineHeight: 1.45,
-                  color: toughestRivalLine === 'No toughest opponent identified yet' ? themeColors.textDim : themeColors.text
-                }}>
-                  {toughestRivalLine}
-                </Typography>
+              {/* Legend */}
+              <Box sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: { xs: 2, sm: 3 },
+                px: 1.5,
+                pb: 2,
+                pt: 2,
+                backgroundColor: '#383a3f',
+                borderTop: `1px solid ${themeColors.border}`,
+              }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <Box sx={{ width: 14, height: 10, borderRadius: 1, background: themeColors.chartBar }} />
+                  <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
+                    {getCms('page_player_career_total_xp_legend', 'Total XP Points')}
+                  </Typography>
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <Box sx={{ width: 14, height: 3, borderRadius: 1, background: themeColors.chartLine }} />
+                  <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
+                    {getCms('page_player_career_cumulative_xp_legend', 'Cumulative XP Points')}
+                  </Typography>
+                </Box>
+                {chartLeague === 'all' && (!filters.year || filters.year === 'all') && careerTotalXp > 0 && (() => {
+                  const activeData = chartData.length > 0 ? chartData : performanceData;
+                  const latestMatchCumulative = activeData.length > 0 ? toStatNumber(activeData[activeData.length - 1]?.cumulativePoints) : 0;
+                  if (careerTotalXp <= latestMatchCumulative) return null;
+                  return (
+                    <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
+                      Career Total XP (incl. achievements): <span style={{ color: themeColors.text, fontWeight: 700 }}>{formatXpWithCommas(careerTotalXp)}</span>
+                    </Typography>
+                  );
+                })()}
               </Box>
             </Box>
+          </GlassCard>
+
+          {/* Influence and Win/Loss Row */}
+          <Grid container spacing={2} sx={{ mb: 3 }}>
+            {/* Influence Radar Chart */}
+            <Grid item xs={12} md={6}>
+              <GlassCard sx={{ background: '#27292d' }}>
+                {/* Header with toggle */}
+                <Box sx={{
+                  display: 'flex',
+                  justifyContent: 'flex-start',
+                  alignItems: 'center',
+                  p: 1.5,
+                  borderBottom: `1px solid ${themeColors.border}`,
+                  flexWrap: 'wrap',
+                  gap: 0.5
+                }}>
+                  <Button
+                    size="small"
+                    sx={{
+                      background: influenceLeague === 'all' ? themeColors.primary : '#2a2a2a',
+                      color: themeColors.text,
+                      fontSize: 10,
+                      fontWeight: 600,
+                      textTransform: 'none',
+                      px: 1.2,
+                      py: 0.4,
+                      borderRadius: 1,
+                      minWidth: 'auto',
+                      '&:hover': { background: influenceLeague === 'all' ? themeColors.primary : '#3a3a3a' }
+                    }}
+                    onClick={() => setInfluenceLeague('all')}
+                  >
+                    {getCms('page_player_career_influence_all_leagues_btn', 'All Leagues')}
+                  </Button>
+                  <Button
+                    size="small"
+                    sx={{
+                      background: influenceLeague === 'current' ? themeColors.primary : '#2a2a2a',
+                      color: themeColors.text,
+                      fontSize: 10,
+                      fontWeight: 600,
+                      textTransform: 'none',
+                      px: 1.2,
+                      py: 0.4,
+                      borderRadius: 1,
+                      minWidth: 'auto',
+                      '&:hover': { background: influenceLeague === 'current' ? themeColors.primary : '#3a3a3a' }
+                    }}
+                    onClick={() => setInfluenceLeague('current')}
+                  >
+                    {getCms('page_player_career_influence_current_btn', 'Current')}
+                  </Button>
+                </Box>
+
+                <CardContent sx={{ p: 2, pt: 1, pb: 1 }}>
+                  {/* Title */}
+                  <Typography sx={{
+                    fontSize: 14,
+                    fontWeight: 'bold',
+                    color: themeColors.text,
+                    textAlign: 'center',
+                    textTransform: 'uppercase',
+                    mb: 1
+                  }}>
+                    {getCms('page_player_career_influence_title', 'INFLUENCE')}
+                  </Typography>
+
+                  <Box sx={{ height: 160 }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <RadarChart
+                        data={influenceRadarData}
+                        outerRadius={55}
+                        margin={{ top: 5, right: 5, bottom: 5, left: 5 }}
+                      >
+                        <PolarGrid
+                          gridType="polygon"
+                          stroke={themeColors.border}
+                          strokeWidth={1}
+                        />
+                        <PolarAngleAxis
+                          dataKey="metric"
+                          tick={{ fontSize: 8, fill: themeColors.textDim }}
+                          tickSize={8}
+                          reversed={false}
+                          scale="auto"
+                        />
+                        <PolarRadiusAxis
+                          tick={{ fontSize: 7, fill: themeColors.textFaint }}
+                          tickCount={5}
+                          angle={90}
+                          allowDecimals={false}
+                          domain={[0, 'dataMax + 1']}
+                        />
+
+                        {/* Player Data - Green */}
+                        <Radar
+                          name={playerName || 'Player'}
+                          dataKey={playerName || 'Player'}
+                          stroke={themeColors.chartBar}
+                          fill={themeColors.chartBar}
+                          fillOpacity={0.2}
+                          strokeWidth={2}
+                          dot={{ r: 2, fill: themeColors.chartBar }}
+                          isAnimationActive={false}
+                        />
+
+                        {/* League Average - Pink */}
+                        <Radar
+                          name="League Avg"
+                          dataKey="League Avg"
+                          stroke={themeColors.pink}
+                          fill={themeColors.pink}
+                          fillOpacity={0.2}
+                          strokeWidth={2}
+                          dot={{ r: 2, fill: themeColors.pink }}
+                          isAnimationActive={false}
+                        />
+
+                        <Tooltip
+                          isAnimationActive={false}
+                          wrapperStyle={{ pointerEvents: 'none', zIndex: 1000 }}
+                          useTranslate3d={true}
+                          contentStyle={{
+                            background: themeColors.surfaceAlt,
+                            border: `1px solid ${themeColors.border}`,
+                            borderRadius: 4,
+                            color: themeColors.text,
+                            fontSize: 10,
+                            pointerEvents: 'none',
+                          }}
+                        />
+                      </RadarChart>
+                    </ResponsiveContainer>
+                  </Box>
+                </CardContent>
+                <Box sx={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  gap: 3,
+                  pb: 2,
+                  pt: 2,
+                  backgroundColor: '#383a3f',
+                  borderTop: `1px solid ${themeColors.border}`,
+                }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <Box sx={{ width: 10, height: 3, backgroundColor: themeColors.chartBar, borderRadius: 1 }} />
+                    <Typography sx={{ fontSize: 10, color: themeColors.textDim }}>
+                      {playerName || 'Player'}
+                    </Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <Box sx={{ width: 10, height: 3, backgroundColor: themeColors.pink, borderRadius: 1 }} />
+                    <Typography sx={{ fontSize: 10, color: themeColors.textDim }}>
+                      {getCms('page_player_career_table_header_league_avg', 'League Average')}
+                    </Typography>
+                  </Box>
+                </Box>
+              </GlassCard>
+            </Grid>
+
+            {/* Win/Loss Pie Chart */}
+            <Grid item xs={12} md={6}>
+              <GlassCard sx={{ background: '#27292d' }}>
+                {/* Header with toggle */}
+                <Box sx={{
+                  display: 'flex',
+                  justifyContent: 'flex-start',
+                  alignItems: 'center',
+                  p: 1.5,
+
+                  borderBottom: `1px solid ${themeColors.border}`,
+                  flexWrap: 'wrap',
+                  gap: 0.5
+                }}>
+                  <Button
+                    size="small"
+                    sx={{
+                      background: winLossLeague === 'all' ? themeColors.primary : '#2a2a2a',
+                      color: themeColors.text,
+                      fontSize: 10,
+                      fontWeight: 600,
+                      textTransform: 'none',
+                      px: 1.2,
+                      py: 0.4,
+                      borderRadius: 1,
+                      minWidth: 'auto',
+                      '&:hover': { background: winLossLeague === 'all' ? themeColors.primary : '#3a3a3a' }
+                    }}
+                    onClick={() => setWinLossLeague('all')}
+                  >
+                    {getCms('page_player_career_influence_all_leagues_btn', 'All Leagues')}
+                  </Button>
+                  <Button
+                    size="small"
+                    sx={{
+                      background: winLossLeague === 'current' ? themeColors.primary : '#2a2a2a',
+                      color: themeColors.text,
+                      fontSize: 10,
+                      fontWeight: 600,
+                      textTransform: 'none',
+                      px: 1.2,
+                      py: 0.4,
+                      borderRadius: 1,
+                      minWidth: 'auto',
+                      '&:hover': { background: winLossLeague === 'current' ? themeColors.primary : '#3a3a3a' }
+                    }}
+                    onClick={() => setWinLossLeague('current')}
+                  >
+                    {getCms('page_player_career_influence_current_btn', 'Current')}
+                  </Button>
+                </Box>
+
+                <CardContent sx={{ p: 2, pt: 1, pb: 1 }}>
+                  {/* Title */}
+                  <Typography sx={{
+                    fontSize: 14,
+                    fontWeight: 'bold',
+                    color: themeColors.text,
+                    textAlign: 'center',
+                    textTransform: 'uppercase',
+                    mb: 1
+                  }}>
+                    {getCms('page_player_career_winloss_title', 'WON/LOSS/DRAW')}
+                  </Typography>
+
+                  <Box sx={{ height: 160, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={actualWinLossData}
+                          dataKey="value"
+                          nameKey="name"
+                          cx="50%"
+                          cy="50%"
+                          outerRadius={55}
+                          paddingAngle={2}
+                          startAngle={90}
+                          endAngle={450}
+                          label={false}
+                          labelLine={false}
+                          isAnimationActive={false}
+                          activeShape={false}
+                        />
+                        <Tooltip
+                          isAnimationActive={false}
+                          wrapperStyle={{ pointerEvents: 'none', zIndex: 1000 }}
+                          useTranslate3d={true}
+                          content={({ active, payload }: any) => {
+                            if (!active || !payload || !payload.length) return null;
+                            const entry = payload[0];
+                            const item = entry.payload;
+                            const name = entry.name;
+                            const value = entry.value;
+                            const color = item.color || entry.color || themeColors.text;
+                            return (
+                              <Box
+                                sx={{
+                                  background: themeColors.surfaceAlt,
+                                  border: `1px solid ${themeColors.border}`,
+                                  borderRadius: 1,
+                                  p: 1.2,
+                                  boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
+                                  pointerEvents: 'none',
+                                }}
+                              >
+                                <Typography
+                                  sx={{
+                                    fontSize: 11,
+                                    fontWeight: 700,
+                                    color: color,
+                                    textTransform: 'uppercase',
+                                  }}
+                                >
+                                  {name} : {value}%
+                                </Typography>
+                              </Box>
+                            );
+                          }}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </Box>
+
+                </CardContent>
+                <Box sx={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  gap: 2,
+                  pb: 2,
+                  pt: 2,
+                  backgroundColor: '#383a3f',
+                  borderTop: `1px solid ${themeColors.border}`,
+                }}>
+                  {actualWinLossData.map((entry: any, index: number) => (
+                    <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                      <Box sx={{
+                        width: 10, height: 10, borderRadius: '50%',
+                        backgroundColor: entry.color
+                      }} />
+                      <Typography sx={{ fontSize: 10, color: themeColors.textDim }}>
+                        {entry.name} {entry.value}%
+                      </Typography>
+                    </Box>
+                  ))}
+                </Box>
+              </GlassCard>
+            </Grid>
+          </Grid>
+
+          {/* IMPACT Section */}
+          <GlassCard sx={{ mb: 3, background: '#232427' }}>
+            {/* Orange Header */}
+            <Box sx={{
+              // background: themeColors.primary, 
+              px: 2,
+              py: 1,
+
+              borderRadius: '8px 8px 0 0'
+            }}>
+              <Typography sx={{
+                fontSize: { xs: 14, md: 16 },
+                fontWeight: 'bold',
+                color: themeColors.text,
+                pl: { xs: 1.5, md: 5 },
+                pt: 1,
+                textTransform: 'uppercase'
+              }}>
+                {getCms('page_player_career_impact_title', 'IMPACT')}
+              </Typography>
+            </Box>
+
+            <Box sx={{ p: 2 }}>
+              <Grid container spacing={2} alignItems="flex-start">
+                {/* Tables Container */}
+                <Grid item xs={12} md={12} sx={{ px: { xs: 1, md: 0 } }}>
+                  {/* First Table - Expected Per Match */}
+                  <Table
+                    size="small"
+                    sx={{
+                      mb: 2,
+                      width: '100%',
+                      tableLayout: 'fixed',
+                      '& .MuiTableCell-root:first-of-type': { pl: { xs: 1.2, md: 5 } },
+                    }}
+                  >
+                    <TableHead>
+                      <TableRow sx={{ backgroundColor: '#202124' }}>
+                        <TableCell sx={{ width: { xs: '48%', md: '55%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_metric', 'Metric')}</TableCell>
+                        <TableCell align="center" sx={{ width: { xs: '22%', md: '22.5%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_your_stats', 'Your Stats')}</TableCell>
+                        <TableCell align="center" sx={{ width: { xs: '30%', md: '22.5%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_league_avg', 'League Average')}</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {(() => {
+                        const current = yourStats;
+                        const totalMatches = current.n;
+                        const expectedGoalsPerMatch = totalMatches > 0 ? current.goals / totalMatches : 0;
+                        const expectedAssistsPerMatch = totalMatches > 0 ? current.assists / totalMatches : 0;
+                        const expectedCleanSheetsPerMatch = totalMatches > 0 ? current.cleanSheets / totalMatches : 0;
+                        const winRate = current.winRate;
+
+                        const impactRowsFromApi = careerDashboardData?.impactRows as Array<any> | undefined;
+                        const xgApi = impactRowsFromApi?.find((r) => r.metric?.includes('xG') || r.metric?.includes('goal'));
+                        const xaApi = impactRowsFromApi?.find((r) => r.metric?.includes('xA') || r.metric?.includes('assist'));
+                        const xcsApi = impactRowsFromApi?.find((r) => r.metric?.includes('xCS') || r.metric?.includes('Clean Sheet'));
+                        const wrApi = impactRowsFromApi?.find((r) => r.metric?.includes('Win rate') || r.metric?.includes('win'));
+
+                        const leagueAverage = currentImpactLeagueAvg || createEmptyLeagueMetrics();
+
+                        const displayXg = xgApi?.leagueAverage !== undefined ? xgApi.leagueAverage : formatStatDecimal(leagueAverage.expectedGoals !== undefined ? leagueAverage.expectedGoals : leagueAverage.goals);
+                        const displayXa = xaApi?.leagueAverage !== undefined ? xaApi.leagueAverage : formatStatDecimal(leagueAverage.expectedAssists !== undefined ? leagueAverage.expectedAssists : leagueAverage.assists);
+                        const displayXcs = xcsApi?.leagueAverage !== undefined ? xcsApi.leagueAverage : formatStatDecimal(leagueAverage.expectedCleanSheets !== undefined ? leagueAverage.expectedCleanSheets : leagueAverage.cleanSheets);
+                        const displayWinRate = wrApi?.leagueAverage !== undefined ? wrApi.leagueAverage : (leagueAverage.winRate !== undefined ? `${leagueAverage.winRate.toFixed(0)}%` : '-');
+
+                        return (
+                          <>
+                            <TableRow>
+                              <TableCell sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{getCms('page_player_career_xg_label', 'Expected to score a goal (xG)')}</TableCell>
+                              <TableCell align="center" sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{formatStatDecimal(expectedGoalsPerMatch)}</TableCell>
+                              <TableCell align="center" sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{displayXg}</TableCell>
+                            </TableRow>
+                            <TableRow>
+                              <TableCell sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{getCms('page_player_career_xa_label', 'Expected to assist a goal (xA)')}</TableCell>
+                              <TableCell align="center" sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{formatStatDecimal(expectedAssistsPerMatch)}</TableCell>
+                              <TableCell align="center" sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{displayXa}</TableCell>
+                            </TableRow>
+                            <TableRow>
+                              <TableCell sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{getCms('page_player_career_xcs_label', 'Expected to keep Clean Sheet (xCS)')}</TableCell>
+                              <TableCell align="center" sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{formatStatDecimal(expectedCleanSheetsPerMatch)}</TableCell>
+                              <TableCell align="center" sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{displayXcs}</TableCell>
+                            </TableRow>
+                            <TableRow sx={{ bgcolor: '#383a3e' }}>
+                              <TableCell sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, bgcolor: '#383a3e' }}>{getCms('page_player_career_winrate_label', 'Win rate')}</TableCell>
+                              <TableCell align="center" sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, bgcolor: '#383a3e' }}>{winRate.toFixed(0)}%</TableCell>
+                              <TableCell align="center" sx={{ fontSize: 11, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, bgcolor: '#383a3e' }}>
+                                {displayWinRate}
+                              </TableCell>
+                            </TableRow>
+                          </>
+                        );
+                      })()}
+                    </TableBody>
+                  </Table>
+
+                  {/* Second Table - Actual Stats */}
+                  <Table
+                    size="small"
+                    sx={{
+                      width: '100%',
+                      tableLayout: 'fixed',
+                      '& .MuiTableCell-root:first-of-type': { pl: { xs: 1.2, md: 5 } },
+                    }}
+                  >
+                    <TableHead>
+                      <TableRow sx={{ backgroundColor: '#202124' }}>
+                        <TableCell sx={{ width: { xs: '48%', md: '55%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_metric', 'Metric')}</TableCell>
+                        <TableCell align="center" sx={{ width: { xs: '22%', md: '22.5%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_your_stats', 'Your Stats')}</TableCell>
+                        <TableCell align="center" sx={{ width: { xs: '30%', md: '22.5%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_league_avg', 'League Average')}</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {(() => {
+                        return leagueComparisonRows.map((row) => {
+                          const isContribution = row.metric === 'Game Contribution Index';
+                          return (
+                            <TableRow key={row.metric} sx={isContribution ? { bgcolor: '#383a3e' } : undefined}>
+                              <TableCell
+                                sx={{
+                                  fontSize: 11,
+                                  py: 0.8,
+                                  color: themeColors.text,
+                                  borderBottom: `1px solid ${themeColors.border}`,
+                                  ...(isContribution ? { bgcolor: '#383a3e' } : {})
+                                }}
+                              >
+                                {getMetricCmsLabel(row.metric)}
+                              </TableCell>
+                              <TableCell
+                                align="center"
+                                sx={{
+                                  fontSize: 11,
+                                  py: 0.8,
+                                  color: themeColors.text,
+                                  borderBottom: `1px solid ${themeColors.border}`,
+                                  ...(isContribution ? { bgcolor: '#383a3e' } : {})
+                                }}
+                              >
+                                {row.yourDisplay}
+                              </TableCell>
+                              <TableCell
+                                align="center"
+                                sx={{
+                                  fontSize: 11,
+                                  py: 0.8,
+                                  color: row.leagueAverage > 0 ? themeColors.text : themeColors.textDim,
+                                  borderBottom: `1px solid ${themeColors.border}`,
+                                  ...(isContribution ? { bgcolor: '#383a3e' } : {})
+                                }}
+                              >
+                                {row.leagueDisplay}
+                              </TableCell>
+                            </TableRow>
+                          );
+                        });
+                      })()}
+                    </TableBody>
+                  </Table>
+                </Grid>
+              </Grid>
+            </Box>
+          </GlassCard>
+
+          {/* YOUR TOP STRENGTHS Section */}
+          <GlassCard sx={{ mb: 3, background: '#27292d' }}>
+            {/* Orange Header */}
+            <Box sx={{
+              // background: '#202124', 
+              px: 2,
+              py: 1,
+              borderRadius: '8px 8px 0 0'
+            }}>
+              <Typography sx={{
+                fontSize: 14,
+                fontWeight: 'bold',
+                color: themeColors.text,
+                pl: { xs: 1.5, md: 5 },
+                pt: 1,
+                textTransform: 'uppercase'
+              }}>
+                {getCms('page_player_career_strengths_title', 'YOUR TOP STRENGTHS')}
+              </Typography>
+            </Box>
+
+            <Box sx={{ p: 2 }}>
+              <Grid container spacing={2} alignItems="flex-start">
+                <Grid item xs={12} md={12} sx={{ px: { xs: 1, md: 0 } }}>
+                  <Table
+                    size="small"
+                    sx={{
+                      width: '100%',
+                      tableLayout: 'fixed',
+                      '& .MuiTableCell-root:first-of-type': { pl: { xs: 1.2, md: 5 } },
+                    }}
+                  >
+                    <TableHead>
+                      <TableRow sx={{ backgroundColor: '#202124' }}>
+                        <TableCell sx={{ width: { xs: '48%', md: '55%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_metric', 'Metric')}</TableCell>
+                        <TableCell align="center" sx={{ width: { xs: '22%', md: '22.5%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_your_stats', 'Your Stats')}</TableCell>
+                        <TableCell align="center" sx={{ width: { xs: '30%', md: '22.5%' }, fontSize: { xs: 10, md: 11 }, fontWeight: 'bold', py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}`, lineHeight: 1.2 }}>{getCms('page_player_career_table_header_league_avg', 'League Average')}</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {topStrengthRows.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={3} align="center" sx={{ fontSize: { xs: 10, md: 11 }, py: 2, color: themeColors.textDim, borderBottom: `1px solid ${themeColors.border}` }}>
+                            {getCms('page_player_career_strengths_empty', 'No strengths identified yet. Play more matches to unlock your strengths.')}
+                          </TableCell>
+                        </TableRow>
+                      ) : (
+                        topStrengthRows.map((row) => {
+                          return (
+                            <TableRow key={row.metric}>
+                              <TableCell sx={{ fontSize: { xs: 10, md: 11 }, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{getMetricCmsLabel(row.metric)}</TableCell>
+                              <TableCell align="center" sx={{ fontSize: { xs: 10, md: 11 }, py: 0.8, color: themeColors.text, borderBottom: `1px solid ${themeColors.border}` }}>{row.yourDisplay}</TableCell>
+                              <TableCell align="center" sx={{ py: 0.8, borderBottom: `1px solid ${themeColors.border}` }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5 }}>
+                                  <Typography sx={{ fontSize: { xs: 10, md: 11 }, color: row.leagueAverage > 0 ? themeColors.text : themeColors.textDim }}>
+                                    {row.leagueDisplay}
+                                  </Typography>
+                                </Box>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })
+                      )}
+                    </TableBody>
+                  </Table>
+                  {topStrengthNote && (
+                    <Typography sx={{ fontSize: 11, mt: 1.5, pl: { xs: 1.5, md: 5 }, color: themeColors.textDim }}>
+                      {topStrengthNote}
+                    </Typography>
+                  )}
+                  {strongestNarrative && (
+                    <Box
+                      sx={{
+                        mt: 2,
+                        mx: { xs: 1.2, md: 5 },
+                        p: 2,
+                        borderRadius: 1,
+                        background: 'linear-gradient(135deg, rgba(76,175,80,0.12) 0%, rgba(76,175,80,0.06) 100%)',
+                        border: '1px solid rgba(76,175,80,0.3)',
+                        borderLeft: '4px solid #4CAF50',
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          fontSize: 10,
+                          fontWeight: 'bold',
+                          color: '#4CAF50',
+                          textTransform: 'uppercase',
+                          letterSpacing: 0.5,
+                          mb: 0.5,
+                        }}
+                      >
+                        {getCms('page_player_career_key_insight_title', 'Key Insight / Top Strength')}
+                      </Typography>
+                      <Typography
+                        sx={{
+                          fontSize: 12,
+                          fontWeight: 500,
+                          color: '#fff',
+                          lineHeight: 1.4,
+                        }}
+                      >
+                        {strongestNarrative.message}
+                      </Typography>
+                    </Box>
+                  )}
+                </Grid>
+              </Grid>
+            </Box>
+          </GlassCard>
+
+          {/* FOCUS AREA Section (private: only when viewing your own dashboard) */}
+          {canViewPersonalSections && (
+            <Box
+              sx={{
+                mt: 3,
+                mx: { xs: 1.2, md: 5 },
+                p: 2,
+                borderRadius: 1,
+                background: 'linear-gradient(135deg, rgba(229,106,22,0.12) 0%, rgba(207,35,38,0.12) 100%)',
+                border: '1px solid rgba(229,106,22,0.3)',
+                borderLeft: `4px solid ${themeColors.primary}`,
+                mb: 3,
+              }}
+            >
+              <Typography
+                sx={{
+                  fontSize: 10,
+                  fontWeight: 'bold',
+                  color: themeColors.primary,
+                  textTransform: 'uppercase',
+                  letterSpacing: 0.5,
+                  mb: 0.5,
+                }}
+              >
+                {getCms('page_player_career_focus_title', 'FOCUS AREA')}
+              </Typography>
+              <Typography
+                sx={{
+                  fontSize: 12,
+                  fontWeight: 500,
+                  color: '#fff',
+                  lineHeight: 1.4,
+                }}
+              >
+                {focusSuggestion}
+              </Typography>
+            </Box>
+          )}
+
+          {/* Play Best With + Rivalries */}
+          <Box sx={{ mb: 2 }}>
+            <Typography sx={{
+              fontSize: 13,
+              fontWeight: 'bold',
+              mb: 1,
+              textAlign: 'center',
+              lineHeight: 1.45,
+              color: themeColors.text
+            }}>
+              {topTeammateLine}
+            </Typography>
+
+            <Typography sx={{
+              fontSize: 13,
+              fontWeight: 'bold',
+              textAlign: 'center',
+              lineHeight: 1.45,
+              color: toughestRivalLine === 'No toughest opponent identified yet' ? themeColors.textDim : themeColors.text
+            }}>
+              {toughestRivalLine}
+            </Typography>
           </Box>
         </Box>
+      </Box>
+    </Box>
     // </Box>
   );
 }
