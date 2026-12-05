@@ -1552,7 +1552,7 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
                 position: 'absolute',
                 top: { xs: '18px', sm: '25px' },
                 right: { xs: '-2px', sm: '-3px' },
-                backgroundColor: teamSide === 'home' ? 'green' : 'red',
+                backgroundColor: teamSide === 'home' ? '#00a77f' : '#E56A16',
                 color: 'white',
                 fontSize: { xs: 6, sm: 8 },
                 fontWeight: 700,
@@ -1687,7 +1687,7 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
                 position: 'absolute',
                 top: 22,
                 right: -2,
-                backgroundColor: teamSide === 'home' ? 'green' : 'red',
+                backgroundColor: teamSide === 'home' ? '#00a77f' : '#E56A16',
                 color: 'white',
                 fontSize: 8,
                 fontWeight: 700,
@@ -2095,7 +2095,7 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1, flexWrap: 'wrap' }}>
                           <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.82rem', sm: '0.9rem' }, color: nameColor }}>{p.name}</Typography>
-                          {isCap && <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#00a77f' }}>Captain</Typography>}
+                          {isCap && <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: nameColor }}>Captain</Typography>}
                         </Box>
                         {hasPublishedResult && typeof (p as Player).xp === 'number' && (
                           <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: '#aaa' }}>{(p as Player).xp?.toLocaleString()} xp</Typography>
