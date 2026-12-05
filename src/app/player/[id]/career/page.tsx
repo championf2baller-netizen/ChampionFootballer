@@ -29,7 +29,7 @@ import {
   Slider
 } from '@mui/material';
 import Image from 'next/image';
-import { ArrowUpward, ArrowDownward } from '@mui/icons-material';
+import { ArrowUpward, ArrowDownward, Close as CloseIcon } from '@mui/icons-material';
 import { Trophy, ChevronDown } from 'lucide-react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import SearchIcon from '@/Components/images/searchicon.png';
@@ -135,6 +135,10 @@ interface PlayerMatchStats {
   penalties?: number;
   xpAwarded?: number;
   achievementXp?: number;
+  // Which achievements (and how much XP each) were unlocked on this match.
+  // The backend attributes a whole achievement lump sum to the match that
+  // completes it, so the tooltip must show this separately from match XP.
+  achievementXpBreakdown?: Array<{ id: string; title: string; xp: number }>;
   result?: 'W' | 'L' | 'D';
 }
 
@@ -539,12 +543,20 @@ const normalizeSeasonInfo = (season: unknown): SeasonInfo | null => {
 };
 
 // Row used for weekly / monthly aggregation
+// NOTE: a row is one DATE (weekly mode) or one MONTH (monthly mode), not one
+// match. totalPoints is the sum for that bucket, so it can be far larger
+// than any single match's XP — e.g. match XP + a 400 XP achievement
+// unlocked on that date. Keep the two parts separate so the tooltip can
+// explain the total instead of looking like one impossible match.
 interface PerformanceRow {
   key: string;
   label: string;
   year: string;
   matches: number;
   totalPoints: number;
+  matchPoints: number;
+  achievementPoints: number;
+  achievementNames: string[];
   avgPoints: number;
   cumulativePoints: number;
 }
@@ -703,6 +715,25 @@ function calcPoints(ps: PlayerMatchStats | undefined): number {
   const matchXp = typeof ps.xpAwarded === 'number' ? ps.xpAwarded : 0;
   const achXp = typeof ps.achievementXp === 'number' ? ps.achievementXp : 0;
   return matchXp + achXp;
+}
+
+// Split of calcPoints(): match XP alone (what the match report shows) and
+// achievement XP alone (lump sums unlocked on that match, e.g. 400 XP).
+function calcMatchPoints(ps: PlayerMatchStats | undefined): number {
+  if (!ps) return 0;
+  return typeof ps.xpAwarded === 'number' ? ps.xpAwarded : 0;
+}
+
+function calcAchievementPoints(ps: PlayerMatchStats | undefined): number {
+  if (!ps) return 0;
+  return typeof ps.achievementXp === 'number' ? ps.achievementXp : 0;
+}
+
+function calcAchievementNames(ps: PlayerMatchStats | undefined): string[] {
+  if (!ps || !Array.isArray(ps.achievementXpBreakdown)) return [];
+  return ps.achievementXpBreakdown
+    .filter((e) => e && typeof e.xp === 'number' && e.xp > 0)
+    .map((e) => `${e.title || e.id} (+${e.xp})`);
 }
 
 const toRoundedInt = (value: number): number => {
@@ -1848,6 +1879,51 @@ export default function CareerPage(props?: any) {
 
 
   const chartScrollRef = useRef<HTMLDivElement | null>(null);
+  const chartCardRef = useRef<HTMLDivElement | null>(null);
+  // Recharts keeps its tooltip active until a mouse-leave, which never fires
+  // on touch — so a tapped tooltip used to stay stuck on screen (e.g. an old
+  // 04-Apr tooltip while the chart showed September). Track whether the
+  // tooltip is currently shown and force the chart to remount to drop
+  // Recharts' stale active index. A key change is used instead of forcing
+  // Tooltip `active={false}`, which would need a second tap to re-open on
+  // the next bar; a remount leaves the scroll position untouched because
+  // the scroll container itself is not remounted.
+  const [chartTooltipNonce, setChartTooltipNonce] = useState(0);
+  const chartTooltipActiveRef = useRef(false);
+  const dismissChartTooltip = useCallback(() => {
+    if (!chartTooltipActiveRef.current) return;
+    chartTooltipActiveRef.current = false;
+    setChartTooltipNonce((n) => n + 1);
+  }, []);
+
+  // Dismiss on tap/click outside the chart card, and on Escape.
+  useEffect(() => {
+    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
+      if (chartCardRef.current && !chartCardRef.current.contains(e.target as Node)) {
+        dismissChartTooltip();
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') dismissChartTooltip();
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown, { passive: true });
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [dismissChartTooltip]);
+
+  // A filter/grouping change swaps the underlying data, but Recharts keeps
+  // the old active index — that is how a tooltip for 04-Apr survived while
+  // the chart showed September. Clear it whenever the chart's scope changes.
+  useEffect(() => {
+    chartTooltipActiveRef.current = false;
+    setChartTooltipNonce((n) => n + 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [groupMode, chartLeague]);
   // const [chartScrollPercent, setChartScrollPercent] = useState(0);
   const [chartHasHorizontalOverflow, setChartHasHorizontalOverflow] = useState(false);
   const [containerWidth, setContainerWidth] = useState(600);
@@ -1869,6 +1945,9 @@ export default function CareerPage(props?: any) {
     const scrollEl = chartScrollRef.current;
     if (!scrollEl) return;
     const handleScrollSync = () => {
+      // Scrolling away from the tapped bar must not leave its tooltip
+      // floating in the middle of the screen.
+      dismissChartTooltip();
       const maxScrollLeft = Math.max(scrollEl.scrollWidth - scrollEl.clientWidth, 0);
       const hasOverflow = maxScrollLeft > 0;
       setChartHasHorizontalOverflow((prev) => (prev !== hasOverflow ? hasOverflow : prev));
@@ -1880,7 +1959,7 @@ export default function CareerPage(props?: any) {
       scrollEl.removeEventListener('scroll', handleScrollSync);
       window.removeEventListener('resize', syncChartHorizontalScroll);
     };
-  }, [chartMatches.length, groupMode, syncChartHorizontalScroll]);
+  }, [chartMatches.length, groupMode, syncChartHorizontalScroll, dismissChartTooltip]);
 
   // ------------- AGGREGATION (supports forced modes) -------------
   const { performanceData, groupingType } = useMemo(() => {
@@ -1904,6 +1983,9 @@ export default function CareerPage(props?: any) {
             year: matchDate.format('YYYY'),
             matches: 0,
             totalPoints: 0,
+            matchPoints: 0,
+            achievementPoints: 0,
+            achievementNames: [],
             avgPoints: 0,
             cumulativePoints: 0
           });
@@ -1911,6 +1993,11 @@ export default function CareerPage(props?: any) {
         const r = map.get(key)!;
         r.matches++;
         r.totalPoints += calcPoints(m.playerStats);
+        r.matchPoints += calcMatchPoints(m.playerStats);
+        r.achievementPoints += calcAchievementPoints(m.playerStats);
+        for (const name of calcAchievementNames(m.playerStats)) {
+          if (!r.achievementNames.includes(name)) r.achievementNames.push(name);
+        }
       });
 
       const filled = Array.from(map.values());
@@ -1936,6 +2023,9 @@ export default function CareerPage(props?: any) {
             year: monthStart.format('YYYY'),
             matches: 0,
             totalPoints: 0,
+            matchPoints: 0,
+            achievementPoints: 0,
+            achievementNames: [],
             avgPoints: 0,
             cumulativePoints: 0
           });
@@ -1943,6 +2033,11 @@ export default function CareerPage(props?: any) {
         const r = map.get(key)!;
         r.matches++;
         r.totalPoints += calcPoints(m.playerStats);
+        r.matchPoints += calcMatchPoints(m.playerStats);
+        r.achievementPoints += calcAchievementPoints(m.playerStats);
+        for (const name of calcAchievementNames(m.playerStats)) {
+          if (!r.achievementNames.includes(name)) r.achievementNames.push(name);
+        }
       });
 
       const filled = Array.from(map.values());
@@ -3401,7 +3496,7 @@ export default function CareerPage(props?: any) {
         )}
         <Box sx={{ opacity: 1 }}>
           {/* Performance Over Time Chart */}
-          <GlassCard sx={{ mb: 3, border: `2px solid ${themeColors.border}`, background: '#232528' }}>
+              <GlassCard ref={chartCardRef} sx={{ mb: 3, border: `2px solid ${themeColors.border}`, background: '#232528' }}>
             <Box sx={{ p: 0 }}>
               {/* Chart Header with toggles */}
               <Box sx={{
@@ -3589,8 +3684,10 @@ export default function CareerPage(props?: any) {
                       >
                         <ResponsiveContainer width={chartWidth} height="100%">
                           <ComposedChart
+                                key={chartTooltipNonce}
                             data={chartData.length > 0 ? chartData : performanceData}
                             margin={{ top: 10, left: 10, right: 10, bottom: groupMode === 'monthly' ? 65 : 75 }}
+                                onMouseLeave={() => dismissChartTooltip()}
                             onClick={(state) => {
                               if (state && typeof state.activeTooltipIndex === 'number') {
                                 const activeData = chartData.length > 0 ? chartData : performanceData;
@@ -3598,6 +3695,9 @@ export default function CareerPage(props?: any) {
                                 if (item && item.year) {
                                   setActiveYear(item.year);
                                 }
+                                  } else {
+                                    // Tapped empty chart space: hide the tooltip.
+                                    dismissChartTooltip();
                               }
                             }}
                           >
@@ -3621,14 +3721,27 @@ export default function CareerPage(props?: any) {
                             />
                             <Tooltip
                               isAnimationActive={false}
-                              wrapperStyle={{ pointerEvents: 'none', zIndex: 1000 }}
+                                  wrapperStyle={{ pointerEvents: 'auto', zIndex: 1000 }}
                               cursor={{ fill: 'rgba(255, 255, 255, 0.05)', pointerEvents: 'none' }}
                               useTranslate3d={true}
                               content={({ active, payload, label }) => {
+                                    chartTooltipActiveRef.current = !!(active && payload && payload.length);
                                 if (!active || !payload || !payload.length) return null;
-                                const item = payload[0].payload;
+                                    const item: any = payload[0].payload;
+                                    // Split the bar total so a big bar is never read as one
+                                    // impossible match: match XP is what the match report
+                                    // shows; achievement XP is the lump sum unlocked on
+                                    // that date (e.g. Iron Will +400). Both add up to the
+                                    // Total XP bar, and the row is one date, not one match.
+                                    const totalXp = toStatNumber(item?.totalPoints);
+                                    const matchXp = toStatNumber(item?.matchPoints ?? item?.totalPoints);
+                                    const achievementXp = toStatNumber(item?.achievementPoints ?? 0);
+                                    const cumulativeXp = toStatNumber(item?.cumulativePoints);
+                                    const matchCount = toStatNumber(item?.matches ?? 1);
+                                    const achievementNames: string[] = Array.isArray(item?.achievementNames) ? item.achievementNames : [];
                                 return (
                                   <Box
+                                        onClick={(e) => { e.stopPropagation(); dismissChartTooltip(); }}
                                     sx={{
                                       position: isMobile ? 'fixed' : 'relative',
                                       ...(isMobile ? {
@@ -3642,28 +3755,69 @@ export default function CareerPage(props?: any) {
                                       borderRadius: 1,
                                       p: 1.5,
                                       boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
-                                      pointerEvents: 'none',
+                                          pointerEvents: 'auto',
+                                          cursor: 'pointer',
+                                          minWidth: 180,
                                     }}
                                   >
+                                        <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1 }}>
                                     <Typography sx={{ fontWeight: 600, fontSize: 12, mb: 1, color: themeColors.text }}>
                                       {label} {item?.year ? `(${item.year})` : ''}
                                     </Typography>
-                                    {payload.map((entry: any, index: number) => {
-                                      const nameStr = String(entry.name || '');
-                                      const displayName = nameStr.includes('Total') || nameStr.includes('Avg')
-                                        ? 'Total XP Points'
-                                        : nameStr.includes('Cumulative')
-                                          ? 'Cumulative XP Points'
-                                          : nameStr;
-                                      return (
-                                        <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                                          <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: entry.color || entry.fill || themeColors.chartLine }} />
+                                          <Box
+                                            component="button"
+                                            type="button"
+                                            aria-label="Close tooltip"
+                                            onClick={(e) => { e.stopPropagation(); dismissChartTooltip(); }}
+                                            sx={{
+                                              border: 'none',
+                                              background: 'transparent',
+                                              color: themeColors.textDim,
+                                              cursor: 'pointer',
+                                              p: 0.25,
+                                              lineHeight: 1,
+                                              display: 'flex',
+                                              alignItems: 'center',
+                                              '&:hover': { color: themeColors.text },
+                                            }}
+                                          >
+                                            <CloseIcon sx={{ fontSize: 16 }} />
+                                          </Box>
+                                        </Box>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                                          <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: themeColors.chartBar }} />
                                           <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
-                                            {displayName}: <span style={{ color: themeColors.text, fontWeight: 'bold' }}>{formatXpWithCommas(entry.value)}</span>
+                                            Total XP Points: <span style={{ color: themeColors.text, fontWeight: 'bold' }}>{formatXpWithCommas(totalXp)}</span>
                                           </Typography>
                                         </Box>
-                                      );
-                                    })}
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                                          <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: themeColors.chartBar }} />
+                                          <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
+                                            Match XP: <span style={{ color: themeColors.text, fontWeight: 'bold' }}>{formatXpWithCommas(matchXp)}</span>
+                                          </Typography>
+                                        </Box>
+                                        {achievementXp > 0 && (
+                                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                                            <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: '#ffb300' }} />
+                                            <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
+                                              Achievement XP: <span style={{ color: themeColors.text, fontWeight: 'bold' }}>{formatXpWithCommas(achievementXp)}</span>
+                                            </Typography>
+                                          </Box>
+                                        )}
+                                        {achievementNames.map((name: string) => (
+                                          <Typography key={name} sx={{ fontSize: 10, color: themeColors.textDim, pl: 2.5 }}>
+                                            {name}
+                                          </Typography>
+                                        ))}
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                                          <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: themeColors.chartLine }} />
+                                          <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
+                                            Cumulative XP Points: <span style={{ color: themeColors.text, fontWeight: 'bold' }}>{formatXpWithCommas(cumulativeXp)}</span>
+                                          </Typography>
+                                        </Box>
+                                        <Typography sx={{ fontSize: 10, color: themeColors.textDim, mt: 0.5 }}>
+                                          {matchCount} {matchCount === 1 ? 'match' : 'matches'} on this date — tap outside or ✕ to close
+                                        </Typography>
                                   </Box>
                                 );
                               }}
@@ -3805,6 +3959,9 @@ export default function CareerPage(props?: any) {
                   );
                 })()}
               </Box>
+                  <Typography sx={{ fontSize: 11, color: themeColors.textDim, textAlign: 'center', px: 2, pb: 2 }}>
+                    Each bar is the total XP for that date (all matches that day), including any achievement XP unlocked on that date. Tap a bar to see the Match XP / Achievement XP breakdown.
+                  </Typography>
             </Box>
           </GlassCard>
 
