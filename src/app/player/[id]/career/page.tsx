@@ -544,10 +544,13 @@ const normalizeSeasonInfo = (season: unknown): SeasonInfo | null => {
 
 // Row used for weekly / monthly aggregation
 // NOTE: a row is one DATE (weekly mode) or one MONTH (monthly mode), not one
-// match. totalPoints is the sum for that bucket, so it can be far larger
-// than any single match's XP — e.g. match XP + a 400 XP achievement
-// unlocked on that date. Keep the two parts separate so the tooltip can
-// explain the total instead of looking like one impossible match.
+// match. totalPoints is the sum of MATCH XP only for that bucket.
+// Achievement XP is deliberately NOT included here (removed on request):
+// a lump-sum achievement (e.g. Iron Will +400) unlocked on one date made
+// a single bar look like one impossible 400+ XP match. matchPoints is
+// kept in sync with totalPoints; achievementPoints/achievementNames are
+// kept (always 0 / empty) so older payloads cannot leak achievement XP
+// back into the chart.
 interface PerformanceRow {
   key: string;
   label: string;
@@ -709,31 +712,11 @@ const StrengthRow = ({ title, you, diff, up, showComparison }: {
 //   (p?.name || p?.profile?.name || p?.id || '').trim();
 
 // ---------- HELPERS ----------
-function calcPoints(ps: PlayerMatchStats | undefined): number {
-  if (!ps) return 0;
-  // Canonical dashboard points = per-match XP + achievement XP unlocked on that match.
-  const matchXp = typeof ps.xpAwarded === 'number' ? ps.xpAwarded : 0;
-  const achXp = typeof ps.achievementXp === 'number' ? ps.achievementXp : 0;
-  return matchXp + achXp;
-}
-
-// Split of calcPoints(): match XP alone (what the match report shows) and
-// achievement XP alone (lump sums unlocked on that match, e.g. 400 XP).
+// Match XP alone (what the match report shows). Achievement XP is NOT
+// added here: it is excluded from this chart on request.
 function calcMatchPoints(ps: PlayerMatchStats | undefined): number {
   if (!ps) return 0;
   return typeof ps.xpAwarded === 'number' ? ps.xpAwarded : 0;
-}
-
-function calcAchievementPoints(ps: PlayerMatchStats | undefined): number {
-  if (!ps) return 0;
-  return typeof ps.achievementXp === 'number' ? ps.achievementXp : 0;
-}
-
-function calcAchievementNames(ps: PlayerMatchStats | undefined): string[] {
-  if (!ps || !Array.isArray(ps.achievementXpBreakdown)) return [];
-  return ps.achievementXpBreakdown
-    .filter((e) => e && typeof e.xp === 'number' && e.xp > 0)
-    .map((e) => `${e.title || e.id} (+${e.xp})`);
 }
 
 const toRoundedInt = (value: number): number => {
@@ -1963,7 +1946,7 @@ export default function CareerPage(props?: any) {
 
   // ------------- AGGREGATION (supports forced modes) -------------
   const { performanceData, groupingType } = useMemo(() => {
-    const base = chartMatches.filter(m => !!m.playerStats && calcPoints(m.playerStats) > 0);
+    const base = chartMatches.filter(m => !!m.playerStats && calcMatchPoints(m.playerStats) > 0);
     if (!base.length) {
       return {
         performanceData: [] as PerformanceRow[],
@@ -1992,12 +1975,9 @@ export default function CareerPage(props?: any) {
         }
         const r = map.get(key)!;
         r.matches++;
-        r.totalPoints += calcPoints(m.playerStats);
+        // Match XP only — achievement XP removed (see PerformanceRow note).
+        r.totalPoints += calcMatchPoints(m.playerStats);
         r.matchPoints += calcMatchPoints(m.playerStats);
-        r.achievementPoints += calcAchievementPoints(m.playerStats);
-        for (const name of calcAchievementNames(m.playerStats)) {
-          if (!r.achievementNames.includes(name)) r.achievementNames.push(name);
-        }
       });
 
       const filled = Array.from(map.values());
@@ -2032,12 +2012,9 @@ export default function CareerPage(props?: any) {
         }
         const r = map.get(key)!;
         r.matches++;
-        r.totalPoints += calcPoints(m.playerStats);
+        // Match XP only — achievement XP removed (see PerformanceRow note).
+        r.totalPoints += calcMatchPoints(m.playerStats);
         r.matchPoints += calcMatchPoints(m.playerStats);
-        r.achievementPoints += calcAchievementPoints(m.playerStats);
-        for (const name of calcAchievementNames(m.playerStats)) {
-          if (!r.achievementNames.includes(name)) r.achievementNames.push(name);
-        }
       });
 
       const filled = Array.from(map.values());
@@ -3728,17 +3705,11 @@ export default function CareerPage(props?: any) {
                                     chartTooltipActiveRef.current = !!(active && payload && payload.length);
                                 if (!active || !payload || !payload.length) return null;
                                     const item: any = payload[0].payload;
-                                    // Split the bar total so a big bar is never read as one
-                                    // impossible match: match XP is what the match report
-                                    // shows; achievement XP is the lump sum unlocked on
-                                    // that date (e.g. Iron Will +400). Both add up to the
-                                    // Total XP bar, and the row is one date, not one match.
+                                    // Total and cumulative here are MATCH XP only —
+                                    // achievement XP is excluded from this chart.
                                     const totalXp = toStatNumber(item?.totalPoints);
-                                    const matchXp = toStatNumber(item?.matchPoints ?? item?.totalPoints);
-                                    const achievementXp = toStatNumber(item?.achievementPoints ?? 0);
                                     const cumulativeXp = toStatNumber(item?.cumulativePoints);
                                     const matchCount = toStatNumber(item?.matches ?? 1);
-                                    const achievementNames: string[] = Array.isArray(item?.achievementNames) ? item.achievementNames : [];
                                 return (
                                   <Box
                                         onClick={(e) => { e.stopPropagation(); dismissChartTooltip(); }}
@@ -3790,25 +3761,6 @@ export default function CareerPage(props?: any) {
                                             Total XP Points: <span style={{ color: themeColors.text, fontWeight: 'bold' }}>{formatXpWithCommas(totalXp)}</span>
                                           </Typography>
                                         </Box>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                                          <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: themeColors.chartBar }} />
-                                          <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
-                                            Match XP: <span style={{ color: themeColors.text, fontWeight: 'bold' }}>{formatXpWithCommas(matchXp)}</span>
-                                          </Typography>
-                                        </Box>
-                                        {achievementXp > 0 && (
-                                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                                            <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: '#ffb300' }} />
-                                            <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
-                                              Achievement XP: <span style={{ color: themeColors.text, fontWeight: 'bold' }}>{formatXpWithCommas(achievementXp)}</span>
-                                            </Typography>
-                                          </Box>
-                                        )}
-                                        {achievementNames.map((name: string) => (
-                                          <Typography key={name} sx={{ fontSize: 10, color: themeColors.textDim, pl: 2.5 }}>
-                                            {name}
-                                          </Typography>
-                                        ))}
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
                                           <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: themeColors.chartLine }} />
                                           <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
@@ -3960,7 +3912,7 @@ export default function CareerPage(props?: any) {
                 })()}
               </Box>
                   <Typography sx={{ fontSize: 11, color: themeColors.textDim, textAlign: 'center', px: 2, pb: 2 }}>
-                    Each bar is the total XP for that date (all matches that day), including any achievement XP unlocked on that date. Tap a bar to see the Match XP / Achievement XP breakdown.
+                    Each bar is the total Match XP for that date (all matches that day). Achievement XP is not included in this chart.
                   </Typography>
             </Box>
           </GlassCard>
