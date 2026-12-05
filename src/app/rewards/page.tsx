@@ -809,7 +809,7 @@ const BadgeCard = ({ id, title, description, image, color, count, unlocked, prog
           />
         </Box>
 
-        {/* Medal with XP circle */}
+        {/* Medal with XP circle — red XP circle sits on top and fully covers the medal */}
         <Box
           sx={{
             position: 'relative',
@@ -819,6 +819,8 @@ const BadgeCard = ({ id, title, description, image, color, count, unlocked, prog
             alignItems: 'center',
             justifyContent: 'center',
             flexShrink: 0,
+            borderRadius: '50%',
+            overflow: 'hidden',
           }}
         >
           <Image
@@ -834,28 +836,29 @@ const BadgeCard = ({ id, title, description, image, color, count, unlocked, prog
             }}
           />
 
-          {/* XP Value in center of medal */}
+          {/* XP Value — red circle covers the medal, medal stays hidden behind it */}
           <Box
             sx={{
               position: 'absolute',
-              top: '72%',
+              top: '50%',
               left: '50%',
               transform: 'translate(-50%, -50%)',
-              width: { xs: 15, sm: 21, md: 28 },
-              height: { xs: 15, sm: 21, md: 28 },
+              width: '100%',
+              height: '100%',
               borderRadius: '50%',
               bgcolor: unlocked ? '#a7281d' : '#4a4a4a',
-              border: { xs: '1px solid #d4af37', sm: '1.2px solid #d4af37', md: '1.5px solid #d4af37' },
+              border: { xs: '1.5px solid #d4af37', sm: '2px solid #d4af37', md: '2px solid #d4af37' },
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: unlocked ? '#ffc000' : '#aaa',
-              fontSize: { xs: '6.5px', sm: '8.5px', md: '11px' },
+              fontSize: { xs: '16px', sm: '24px', md: '36px' },
               fontWeight: 800,
               fontFamily: 'var(--font-woodford-bourne-pro), sans-serif',
               lineHeight: 1,
               userSelect: 'none',
               boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.4)',
+              zIndex: 2,
             }}
           >
             {xp}
@@ -1296,13 +1299,14 @@ export default function RewardsPage() {
                   justifyContent: 'center',
                 }}>
                   <Image src={selectedBadge.image} alt={selectedBadge.title} width={96} height={96} style={{ objectFit: 'contain' }} />
+                  {/* XP circle covers the medal — red on top, medal hidden behind it */}
                   <Box sx={{
                     position: 'absolute',
-                    top: '72%',
+                    top: '50%',
                     left: '50%',
                     transform: 'translate(-50%, -50%)',
-                    width: 28,
-                    height: 28,
+                    width: 96,
+                    height: 96,
                     borderRadius: '50%',
                     bgcolor: selectedBadge.unlocked ? '#a7281d' : '#4a4a4a',
                     border: selectedBadge.unlocked ? '1.5px solid #d4af37' : '1.5px solid #777',
@@ -1310,9 +1314,10 @@ export default function RewardsPage() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     color: selectedBadge.unlocked ? '#ffc000' : '#aaa',
-                    fontSize: 10,
+                    fontSize: 30,
                     fontWeight: 800,
                     fontFamily: 'var(--font-woodford-bourne-pro), sans-serif',
+                    zIndex: 2,
                   }}>
                     {selectedBadge.xp}
                   </Box>
