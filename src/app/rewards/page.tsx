@@ -1302,11 +1302,11 @@ export default function RewardsPage() {
                   {/* XP circle covers the medal — red on top, medal hidden behind it */}
                   <Box sx={{
                     position: 'absolute',
-                    top: '50%',
+                    top: '68%',
                     left: '50%',
                     transform: 'translate(-50%, -50%)',
-                    width: 96,
-                    height: 96,
+                    width: '25%',
+                    height: '25%',
                     borderRadius: '50%',
                     bgcolor: selectedBadge.unlocked ? '#a7281d' : '#4a4a4a',
                     border: selectedBadge.unlocked ? '1.5px solid #d4af37' : '1.5px solid #777',
@@ -1314,7 +1314,7 @@ export default function RewardsPage() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     color: selectedBadge.unlocked ? '#ffc000' : '#aaa',
-                    fontSize: 30,
+                    fontSize: { xs: '6px', sm: '6px', md: '15px' },
                     fontWeight: 800,
                     fontFamily: 'var(--font-woodford-bourne-pro), sans-serif',
                     zIndex: 2,

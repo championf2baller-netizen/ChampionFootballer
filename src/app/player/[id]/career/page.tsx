@@ -3473,7 +3473,7 @@ export default function CareerPage(props?: any) {
         )}
         <Box sx={{ opacity: 1 }}>
           {/* Performance Over Time Chart */}
-              <GlassCard ref={chartCardRef} sx={{ mb: 3, border: `2px solid ${themeColors.border}`, background: '#232528' }}>
+          <GlassCard ref={chartCardRef} sx={{ mb: 3, border: `2px solid ${themeColors.border}`, background: '#232528' }}>
             <Box sx={{ p: 0 }}>
               {/* Chart Header with toggles */}
               <Box sx={{
@@ -3661,10 +3661,10 @@ export default function CareerPage(props?: any) {
                       >
                         <ResponsiveContainer width={chartWidth} height="100%">
                           <ComposedChart
-                                key={chartTooltipNonce}
+                            key={chartTooltipNonce}
                             data={chartData.length > 0 ? chartData : performanceData}
                             margin={{ top: 10, left: 10, right: 10, bottom: groupMode === 'monthly' ? 65 : 75 }}
-                                onMouseLeave={() => dismissChartTooltip()}
+                            onMouseLeave={() => dismissChartTooltip()}
                             onClick={(state) => {
                               if (state && typeof state.activeTooltipIndex === 'number') {
                                 const activeData = chartData.length > 0 ? chartData : performanceData;
@@ -3672,9 +3672,9 @@ export default function CareerPage(props?: any) {
                                 if (item && item.year) {
                                   setActiveYear(item.year);
                                 }
-                                  } else {
-                                    // Tapped empty chart space: hide the tooltip.
-                                    dismissChartTooltip();
+                              } else {
+                                // Tapped empty chart space: hide the tooltip.
+                                dismissChartTooltip();
                               }
                             }}
                           >
@@ -3698,21 +3698,21 @@ export default function CareerPage(props?: any) {
                             />
                             <Tooltip
                               isAnimationActive={false}
-                                  wrapperStyle={{ pointerEvents: 'auto', zIndex: 1000 }}
+                              wrapperStyle={{ pointerEvents: 'auto', zIndex: 1000 }}
                               cursor={{ fill: 'rgba(255, 255, 255, 0.05)', pointerEvents: 'none' }}
                               useTranslate3d={true}
                               content={({ active, payload, label }) => {
-                                    chartTooltipActiveRef.current = !!(active && payload && payload.length);
+                                chartTooltipActiveRef.current = !!(active && payload && payload.length);
                                 if (!active || !payload || !payload.length) return null;
-                                    const item: any = payload[0].payload;
-                                    // Total and cumulative here are MATCH XP only —
-                                    // achievement XP is excluded from this chart.
-                                    const totalXp = toStatNumber(item?.totalPoints);
-                                    const cumulativeXp = toStatNumber(item?.cumulativePoints);
-                                    const matchCount = toStatNumber(item?.matches ?? 1);
+                                const item: any = payload[0].payload;
+                                // Total and cumulative here are MATCH XP only —
+                                // achievement XP is excluded from this chart.
+                                const totalXp = toStatNumber(item?.totalPoints);
+                                const cumulativeXp = toStatNumber(item?.cumulativePoints);
+                                const matchCount = toStatNumber(item?.matches ?? 1);
                                 return (
                                   <Box
-                                        onClick={(e) => { e.stopPropagation(); dismissChartTooltip(); }}
+                                    onClick={(e) => { e.stopPropagation(); dismissChartTooltip(); }}
                                     sx={{
                                       position: isMobile ? 'fixed' : 'relative',
                                       ...(isMobile ? {
@@ -3726,50 +3726,50 @@ export default function CareerPage(props?: any) {
                                       borderRadius: 1,
                                       p: 1.5,
                                       boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
-                                          pointerEvents: 'auto',
-                                          cursor: 'pointer',
-                                          minWidth: 180,
+                                      pointerEvents: 'auto',
+                                      cursor: 'pointer',
+                                      minWidth: 180,
                                     }}
                                   >
-                                        <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1 }}>
-                                    <Typography sx={{ fontWeight: 600, fontSize: 12, mb: 1, color: themeColors.text }}>
-                                      {label} {item?.year ? `(${item.year})` : ''}
+                                    <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1 }}>
+                                      <Typography sx={{ fontWeight: 600, fontSize: 12, mb: 1, color: themeColors.text }}>
+                                        {label} {item?.year ? `(${item.year})` : ''}
+                                      </Typography>
+                                      <Box
+                                        component="button"
+                                        type="button"
+                                        aria-label="Close tooltip"
+                                        onClick={(e) => { e.stopPropagation(); dismissChartTooltip(); }}
+                                        sx={{
+                                          border: 'none',
+                                          background: 'transparent',
+                                          color: themeColors.textDim,
+                                          cursor: 'pointer',
+                                          p: 0.25,
+                                          lineHeight: 1,
+                                          display: 'flex',
+                                          alignItems: 'center',
+                                          '&:hover': { color: themeColors.text },
+                                        }}
+                                      >
+                                        <CloseIcon sx={{ fontSize: 16 }} />
+                                      </Box>
+                                    </Box>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                                      <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: themeColors.chartBar }} />
+                                      <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
+                                        Total XP Points: <span style={{ color: themeColors.text, fontWeight: 'bold' }}>{formatXpWithCommas(totalXp)}</span>
+                                      </Typography>
+                                    </Box>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                                      <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: themeColors.chartLine }} />
+                                      <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
+                                        Cumulative XP Points: <span style={{ color: themeColors.text, fontWeight: 'bold' }}>{formatXpWithCommas(cumulativeXp)}</span>
+                                      </Typography>
+                                    </Box>
+                                    <Typography sx={{ fontSize: 10, color: themeColors.textDim, mt: 0.5 }}>
+                                      {matchCount} {matchCount === 1 ? 'match' : 'matches'} on this date — tap outside or ✕ to close
                                     </Typography>
-                                          <Box
-                                            component="button"
-                                            type="button"
-                                            aria-label="Close tooltip"
-                                            onClick={(e) => { e.stopPropagation(); dismissChartTooltip(); }}
-                                            sx={{
-                                              border: 'none',
-                                              background: 'transparent',
-                                              color: themeColors.textDim,
-                                              cursor: 'pointer',
-                                              p: 0.25,
-                                              lineHeight: 1,
-                                              display: 'flex',
-                                              alignItems: 'center',
-                                              '&:hover': { color: themeColors.text },
-                                            }}
-                                          >
-                                            <CloseIcon sx={{ fontSize: 16 }} />
-                                          </Box>
-                                        </Box>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                                          <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: themeColors.chartBar }} />
-                                          <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
-                                            Total XP Points: <span style={{ color: themeColors.text, fontWeight: 'bold' }}>{formatXpWithCommas(totalXp)}</span>
-                                          </Typography>
-                                        </Box>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                                          <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: themeColors.chartLine }} />
-                                          <Typography sx={{ fontSize: 11, color: themeColors.textDim }}>
-                                            Cumulative XP Points: <span style={{ color: themeColors.text, fontWeight: 'bold' }}>{formatXpWithCommas(cumulativeXp)}</span>
-                                          </Typography>
-                                        </Box>
-                                        <Typography sx={{ fontSize: 10, color: themeColors.textDim, mt: 0.5 }}>
-                                          {matchCount} {matchCount === 1 ? 'match' : 'matches'} on this date — tap outside or ✕ to close
-                                        </Typography>
                                   </Box>
                                 );
                               }}
@@ -3900,7 +3900,7 @@ export default function CareerPage(props?: any) {
                     {getCms('page_player_career_cumulative_xp_legend', 'Cumulative XP Points')}
                   </Typography>
                 </Box>
-                {chartLeague === 'all' && (!filters.year || filters.year === 'all') && careerTotalXp > 0 && (() => {
+                {/* {chartLeague === 'all' && (!filters.year || filters.year === 'all') && careerTotalXp > 0 && (() => {
                   const activeData = chartData.length > 0 ? chartData : performanceData;
                   const latestMatchCumulative = activeData.length > 0 ? toStatNumber(activeData[activeData.length - 1]?.cumulativePoints) : 0;
                   if (careerTotalXp <= latestMatchCumulative) return null;
@@ -3909,11 +3909,11 @@ export default function CareerPage(props?: any) {
                       Career Total XP (incl. achievements): <span style={{ color: themeColors.text, fontWeight: 700 }}>{formatXpWithCommas(careerTotalXp)}</span>
                     </Typography>
                   );
-                })()}
+                })()} */}
               </Box>
-                  <Typography sx={{ fontSize: 11, color: themeColors.textDim, textAlign: 'center', px: 2, pb: 2 }}>
+              {/* <Typography sx={{ fontSize: 11, color: themeColors.textDim, textAlign: 'center', px: 2, pb: 2 }}>
                     Each bar is the total Match XP for that date (all matches that day). Achievement XP is not included in this chart.
-                  </Typography>
+                  </Typography> */}
             </Box>
           </GlassCard>
 
