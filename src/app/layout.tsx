@@ -8,11 +8,20 @@ import Footer from "@/Components/footer/_components";
 import ClientAppServices from "@/Components/ClientAppServices";
 
 // Woodford Bourne Pro loaded via next/font/local so it is bundled into
-// /_next/static/ and works correctly in standalone/production deployments
+// /_next/static/ and works correctly in standalone/production deployments.
+// Design tokens (src/app/globals.css): the site uses weights 300/400/500/600/
+// 700/900 — every weight used in code must have a real file here, otherwise
+// the browser synthesises (fake-bolds) it and the site will not match the
+// Flutter app, which bundles the real TTFs. Files live in
+// public/assets/fonts/ (see its README.md).
 const woodfordBournePro = localFont({
   src: [
+    { path: '../../public/assets/fonts/WoodfordBournePro-Light.woff2', weight: '300', style: 'normal' },
     { path: '../../public/assets/fonts/WoodfordBournePro-Regular.woff2', weight: '400', style: 'normal' },
+    { path: '../../public/assets/fonts/WoodfordBournePro-Medium.woff2', weight: '500', style: 'normal' },
+    { path: '../../public/assets/fonts/WoodfordBournePro-SemiBold.woff2', weight: '600', style: 'normal' },
     { path: '../../public/assets/fonts/WoodfordBournePro-Bold.woff2', weight: '700', style: 'normal' },
+    { path: '../../public/assets/fonts/WoodfordBournePro-Black.woff2', weight: '900', style: 'normal' },
   ],
   variable: '--font-woodford-bourne-pro',
   display: 'swap',
