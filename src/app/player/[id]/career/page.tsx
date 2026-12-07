@@ -3767,9 +3767,9 @@ export default function CareerPage(props?: any) {
                                         Cumulative XP Points: <span style={{ color: themeColors.text, fontWeight: 'bold' }}>{formatXpWithCommas(cumulativeXp)}</span>
                                       </Typography>
                                     </Box>
-                                    <Typography sx={{ fontSize: 10, color: themeColors.textDim, mt: 0.5 }}>
+                                    {/* <Typography sx={{ fontSize: 10, color: themeColors.textDim, mt: 0.5 }}>
                                       {matchCount} {matchCount === 1 ? 'match' : 'matches'} on this date — tap outside or ✕ to close
-                                    </Typography>
+                                    </Typography> */}
                                   </Box>
                                 );
                               }}
