@@ -2825,9 +2825,9 @@ const getUsersTeamName = (match: MatchLike, userId: string): string | undefined 
   if (!mounted) {
     return (
       // <AppBar position="static" sx={{ backgroundColor: 'white', boxShadow: 2 }}>
-       <AppBar position="sticky" sx={{ backgroundColor: 'white', boxShadow: 2, top: 0, zIndex: (theme) => theme.zIndex.drawer + 2 }}>
+       <AppBar position="sticky" sx={{ backgroundColor: '#0E0E0E', boxShadow: 2, top: 0, zIndex: (theme) => theme.zIndex.drawer + 2 }}>
         <Toolbar>
-          <Box sx={{ height: 40, width: 120, bgcolor: '#e0e0e0', borderRadius: 1 }} />
+          <Box sx={{ height: 40, width: 120, bgcolor: '#2B2B2B', borderRadius: 1 }} />
         </Toolbar>
       </AppBar>
     );
@@ -3011,7 +3011,7 @@ const getUsersTeamName = (match: MatchLike, userId: string): string | undefined 
                     display: { xs: 'none', lg: 'flex' },
                     textTransform: 'none',
                     fontFamily: 'var(--font-woodford-bourne-pro)',
-                    fontWeight: 'semibold',
+                    fontWeight: 600,
                     color: '#fff',
                     bgcolor: '#00a77f',
                     borderRadius: 1,
