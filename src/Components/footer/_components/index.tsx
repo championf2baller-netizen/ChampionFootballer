@@ -390,7 +390,7 @@ export default function Footer() {
               sx={{
                 color: 'white',
                 fontSize: { xs: 'clamp(10px, 2.8vw, 12px)', sm: '13px', md: '15px' },
-                fontWeight: 450,
+                fontWeight: 400,
                 letterSpacing: { xs: 0.3, sm: 0.8 },
                 lineHeight: 1.2,
                 whiteSpace: 'nowrap',
