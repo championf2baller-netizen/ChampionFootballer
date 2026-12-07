@@ -3027,7 +3027,7 @@ export default function PlayerStatsPage() {
                                 flex: isDesktop ? 'none' : '0 0 auto',
                                 flexShrink: 0,
                                 fontWeight: 'bold',
-                                textTransform: 'uppercase',
+                                textTransform: 'none',
                                 letterSpacing: '0.04em',
                                 fontSize: { xs: '11.5px', sm: '12.5px', md: '14.5px' },
                                 fontFamily: 'var(--font-woodford-bourne-pro), sans-serif',
@@ -3039,7 +3039,7 @@ export default function PlayerStatsPage() {
                                 },
                             }}
                         >
-                            {getCms('page_player_stats_clear_btn', 'CLEAR')}
+                            {getCms('page_player_stats_clear_btn', 'Clear')}
                         </Button>
                     </Box>
                 </Box>

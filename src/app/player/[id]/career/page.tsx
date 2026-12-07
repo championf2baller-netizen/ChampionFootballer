@@ -3434,7 +3434,7 @@ export default function CareerPage(props?: any) {
                   fontSize: { xs: '11.5px', sm: '12.5px', md: '14.5px' },
                   fontFamily: 'var(--font-woodford-bourne-pro), sans-serif',
                   whiteSpace: 'nowrap',
-                  textTransform: 'uppercase',
+                  // textTransform: 'uppercase',
                   '&:hover': {
                     borderColor: '#32353e',
                     borderWidth: '1px',
@@ -3442,7 +3442,7 @@ export default function CareerPage(props?: any) {
                   },
                 }}
               >
-                {getCms('page_player_career_clear_btn', 'CLEAR')}
+                {getCms('page_player_career_clear_btn', 'Clear')}
               </Button>
             </Box>
           </Box>
