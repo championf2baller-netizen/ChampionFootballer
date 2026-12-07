@@ -2871,12 +2871,12 @@ export default function PlayerDashboard() {
             >
               <Box sx={{ display: 'inline-flex', gap: 1, flexWrap: 'wrap', alignItems: 'baseline' }}>
                 <Typography variant="h5" gutterBottom sx={{
-                  fontWeight: '550',
+                  fontWeight: 600,
                   fontSize: { xs: '1.2rem', sm: '1.5rem', md: '1.2rem' },
                   color: 'black',
                   fontFamily: 'var(--font-woodford-bourne-pro), sans-serif',
                 }}>{homeCmsContent.home_welcome_text?.content || 'Welcome,'}</Typography>
-                <Typography sx={{ fontSize: { xs: '1.2rem', sm: '1.5rem', md: '1.2rem' }, fontWeight: 550, color: 'black', fontFamily: 'var(--font-woodford-bourne-pro), sans-serif' }}>
+                <Typography sx={{ fontSize: { xs: '1.2rem', sm: '1.5rem', md: '1.2rem' }, fontWeight: 600, color: 'black', fontFamily: 'var(--font-woodford-bourne-pro), sans-serif' }}>
                   {userDisplayName}
                 </Typography>
               </Box>
@@ -3185,7 +3185,7 @@ export default function PlayerDashboard() {
               >
                 Welcome,
               </Typography>
-              <Typography sx={{ fontSize: { xs: '1.2rem', sm: '1.5rem', md: '1.2rem' }, fontWeight: 'semibold' }}>
+              <Typography sx={{ fontSize: { xs: '1.2rem', sm: '1.5rem', md: '1.2rem' }, fontWeight: 600 }}>
                 {user?.firstName}
               </Typography>
             </Box>
