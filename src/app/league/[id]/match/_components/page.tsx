@@ -339,7 +339,7 @@ const GradientCard: React.FC<React.PropsWithChildren<{ title: string; subtitle?:
       color: '#fff',
       // fontFamily: 'Arial Black, Arial, sans-serif',
       fontFamily: 'var(--font-geist-anton), "Anton", sans-serif',
-      fontWeight: 'semibold',
+      fontWeight: 400,
       fontSize: { xs: '32px', sm: '42px', md: '56px' },
       textAlign: { xs: 'center', md: 'left' },
       textTransform: 'uppercase',
