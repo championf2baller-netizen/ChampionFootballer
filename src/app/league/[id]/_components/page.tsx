@@ -6309,7 +6309,7 @@ export default function LeagueDetailPage() {
                                                                                     {/* 6. PLAYER STATS PROGRESS */}
                                                                                     <Box sx={{ px: { xs: '14px', sm: '16px' }, pt: 0.2, pb: 0.6 }}>
                                                                                         <Typography sx={{ fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif', color: '#8b90a0', fontSize: '11px', fontWeight: 500, mb: 0.5 }}>
-                                                                                          Stats / votes added by {count} of {total} players
+                                                                                            Stats / votes added by {count} of {total} players
                                                                                         </Typography>
                                                                                         <Box sx={{
                                                                                             width: '100%',
@@ -6609,7 +6609,13 @@ export default function LeagueDetailPage() {
                                                                                                             bgcolor: 'rgba(34, 197, 94, 0.15)',
                                                                                                             borderColor: '#22c55e'
                                                                                                         },
-                                                                                                        '&.Mui-disabled': { opacity: 0.4 }
+                                                                                                        '&.Mui-disabled': {
+                                                                                                            color: 'rgba(255, 255, 255, 0.35)',
+                                                                                                            borderColor: 'rgba(255, 255, 255, 0.05)',
+                                                                                                            '& .MuiButton-startIcon': {
+                                                                                                                opacity: 0.4
+                                                                                                            }
+                                                                                                        }
                                                                                                     }}
                                                                                                 >
                                                                                                     Edit Match

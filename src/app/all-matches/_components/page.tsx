@@ -3486,12 +3486,12 @@ export default function AllMatches() {
                                                                                 borderColor: '#3b6ff5'
                                                                             },
                                                                             '&.Mui-disabled': {
-                                                                                color: 'rgba(255, 255, 255, 0.35)',
-                                                                                borderColor: 'rgba(255, 255, 255, 0.05)',
-                                                                                '& .MuiButton-startIcon': {
-                                                                                    opacity: 0.4
-                                                                                }
-                                                                            }
+                                                                                                            color: 'rgba(255, 255, 255, 0.35)',
+                                                                                                            borderColor: 'rgba(255, 255, 255, 0.05)',
+                                                                                                            '& .MuiButton-startIcon': {
+                                                                                                                opacity: 0.4
+                                                                                                            }
+                                                                                                        }
                                                                         }}
                                                                     >
                                                                         Add Score
@@ -3538,7 +3538,13 @@ export default function AllMatches() {
                                                                                 bgcolor: 'rgba(0, 208, 158, 0.15)',
                                                                                 borderColor: '#00D09E'
                                                                             },
-                                                                            '&.Mui-disabled': { opacity: 0.4 }
+                                                                            '&.Mui-disabled': {
+                                                                                                            color: 'rgba(255, 255, 255, 0.35)',
+                                                                                                            borderColor: 'rgba(255, 255, 255, 0.05)',
+                                                                                                            '& .MuiButton-startIcon': {
+                                                                                                                opacity: 0.4
+                                                                                                            }
+                                                                                                        }
                                                                         }}
                                                                     >
                                                                         Edit Match
