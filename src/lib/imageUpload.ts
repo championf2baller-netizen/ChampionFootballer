@@ -1,14 +1,14 @@
 // Shared helpers for profile picture uploads.
 //
 // Why this exists: phone photos are routinely larger than the backend's
-// 5MB upload limit, so uploads failed with a generic "Failed to upload
+// 15MB upload limit, so uploads failed with a generic "Failed to upload
 // image" message and the user had no idea why. prepareProfileImage
 // validates the file with a clear reason and automatically compresses
 // oversized photos (resize + JPEG) so they upload successfully instead
 // of being rejected.
 
-export const MAX_PROFILE_IMAGE_BYTES = 5 * 1024 * 1024; // backend multer limit
-const COMPRESS_THRESHOLD_BYTES = 4.5 * 1024 * 1024; // compress before hitting the limit
+export const MAX_PROFILE_IMAGE_BYTES = 15 * 1024 * 1024; // backend multer limit
+const COMPRESS_THRESHOLD_BYTES = 14.5 * 1024 * 1024; // compress before hitting the limit
 const MAX_DIMENSION = 1024; // plenty for an avatar, keeps files small
 const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'bmp'];
 
@@ -101,7 +101,7 @@ export async function prepareProfileImage(
       };
     }
     return {
-      error: `Image is too large (${formatFileSize(file.size)}). Please choose an image under 5MB.`,
+      error: `Image is too large (${formatFileSize(file.size)}). Please choose an image under 15MB.`,
     };
   }
 
@@ -116,7 +116,7 @@ export async function prepareProfileImage(
     const ctx = canvas.getContext('2d');
     if (!ctx) {
       return {
-        error: `Image is too large (${formatFileSize(file.size)}). Please choose an image under 5MB.`,
+        error: `Image is too large (${formatFileSize(file.size)}). Please choose an image under 15MB.`,
       };
     }
     // JPEG has no transparency; use a white background instead of black.
@@ -127,12 +127,12 @@ export async function prepareProfileImage(
     const blob = await canvasToJpegBlob(canvas, 0.85);
     if (!blob) {
       return {
-        error: `Image is too large (${formatFileSize(file.size)}). Please choose an image under 5MB.`,
+        error: `Image is too large (${formatFileSize(file.size)}). Please choose an image under 15MB.`,
       };
     }
     if (blob.size > MAX_PROFILE_IMAGE_BYTES) {
       return {
-        error: `Image is too large (${formatFileSize(file.size)}). Please choose an image under 5MB.`,
+        error: `Image is too large (${formatFileSize(file.size)}). Please choose an image under 15MB.`,
       };
     }
 
