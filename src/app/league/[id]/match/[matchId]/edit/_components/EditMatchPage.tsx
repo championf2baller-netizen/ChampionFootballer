@@ -1123,6 +1123,7 @@ export default function EditMatchPage({ leagueIdProp, matchIdProp, isDialog, onC
   // - userLeagueAvgXP: average XP per match within this league (backend computed)
   const [userLeagueXP, setUserLeagueXP] = useState<Record<string, number>>({});
   const [userLeagueAvgXP, setUserLeagueAvgXP] = useState<Record<string, number>>({});
+  const [leagueAvgXPFromApi, setLeagueAvgXPFromApi] = useState<number>(0);
   const [xpLoading, setXpLoading] = useState(false);
   const [xpFetchAttempted, setXpFetchAttempted] = useState(false);
   // Track balancing run to prevent repeated clicks and show progress
@@ -1163,6 +1164,9 @@ export default function EditMatchPage({ leagueIdProp, matchIdProp, isDialog, onC
       const rawAvg = json?.overall_avg || json?.league_avg || json?.avg || json?.data?.avg || json;
       const xpMap = normalizeMapPayload(rawXp);
       const avgMap = normalizeMapPayload(rawAvg);
+      // League average XP = total XP / total appearances (backend computed)
+      const leagueAvgXp = Number(json?.league_avg_xp);
+      if (Number.isFinite(leagueAvgXp) && leagueAvgXp > 0) setLeagueAvgXPFromApi(leagueAvgXp);
       setUserLeagueXP(xpMap);
       setUserLeagueAvgXP(avgMap);
       setXpFetchAttempted(true);
@@ -1259,10 +1263,11 @@ export default function EditMatchPage({ leagueIdProp, matchIdProp, isDialog, onC
     [userLeagueAvgXP]
   );
   const leagueAvgXPValue = React.useMemo(() => {
+    if (leagueAvgXPFromApi > 0) return Math.round(leagueAvgXPFromApi);
     if (nonZeroAvgValues.length === 0) return 0;
     const sum = nonZeroAvgValues.reduce((a, b) => a + b, 0);
     return Math.round(sum / nonZeroAvgValues.length);
-  }, [nonZeroAvgValues]);
+  }, [leagueAvgXPFromApi, nonZeroAvgValues]);
 
   const getAvgRating = (p?: PlayerOption | null): number => {
     if (!p) return 0;
