@@ -10,6 +10,7 @@ const ProductionOptimizer = dynamic(() => import('@/Components/ProductionOptimiz
 const FetchAuthMonitor = dynamic(() => import('@/Components/FetchAuthMonitor'), { ssr: false });
 const RealtimeClient = dynamic(() => import('@/Components/RealtimeClient'), { ssr: false });
 const GlobalCacheSync = dynamic(() => import('@/Components/GlobalCacheSync'), { ssr: false });
+const PushNotificationsClient = dynamic(() => import('@/Components/PushNotificationsClient'), { ssr: false });
 
 export default function ClientAppServices() {
   return (
@@ -20,6 +21,7 @@ export default function ClientAppServices() {
       <GlobalCacheSync />
       <AuthBootstrap />
       <AuthCheck />
+      <PushNotificationsClient />
       <ToasterProvider />
     </>
   );
