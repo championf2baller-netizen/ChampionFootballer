@@ -59,7 +59,6 @@ import Image from "next/image"
 import { useDispatch } from "react-redux"
 import { mergeUser, syncWithStorage } from "@/lib/features/authSlice"
 import ProfileSettingsLoadingSkeleton from "@/Components/loading/ProfileSettingsLoadingSkeleton"
-import PushNotificationSettings from "./PushNotificationSettings"
 import { getAvatarBackgroundColor, getAvatarInitials } from "@/lib/avatarInitials"
 
 // Country/State dropdowns are powered by country-state-city for parity with join/register flow.
@@ -1438,7 +1437,6 @@ const PlayerProfileCard = () => {
                 </Button>
               </Box>
             </StyledPaper>
-            <PushNotificationSettings token={token} />
           </Box>
         </Fade>
       </Container>
