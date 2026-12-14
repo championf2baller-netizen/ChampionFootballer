@@ -362,7 +362,7 @@ const PlayerCard = ({
     setUploading(true);
 
     // Validate the file and auto-compress large phone photos so they
-    // upload successfully instead of failing on the server's 5MB limit.
+    // upload successfully instead of failing on the server's 15MB limit.
     const prepared = await prepareProfileImage(imageFile);
     if ('error' in prepared) {
       toast.error(prepared.error);
