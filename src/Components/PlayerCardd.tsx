@@ -15,6 +15,7 @@ import { cacheManager } from "@/lib/cacheManager"
 import toast from 'react-hot-toast';
 import { useAuth } from '@/lib/hooks';
 import { getAvatarBackgroundColor, getAvatarInitials } from '@/lib/avatarInitials';
+import { prepareProfileImage } from '@/lib/imageUpload';
 import { getPositionShortForm } from '@/lib/playerIdentity';
 
 // const fallback = '/assets/cflogo2.png';
@@ -359,8 +360,18 @@ const PlayerCard = ({
   const handleUploadImage = async () => {
     if (!imageFile || !token) return;
     setUploading(true);
+
+    // Validate the file and auto-compress large phone photos so they
+    // upload successfully instead of failing on the server's 5MB limit.
+    const prepared = await prepareProfileImage(imageFile);
+    if ('error' in prepared) {
+      toast.error(prepared.error);
+      setUploading(false);
+      return;
+    }
+
     const formData = new FormData();
-    formData.append('profilePicture', imageFile);
+    formData.append('profilePicture', prepared.file);
 
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/profile/picture`, {
@@ -369,7 +380,7 @@ const PlayerCard = ({
         body: formData,
         cache: 'no-store',
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (data.success) {
         if (data.user) cacheManager.updatePlayersCache(data.user);
 
@@ -395,11 +406,13 @@ const PlayerCard = ({
         toast.success('Profile picture updated!');
         setImgModalOpen(false);
       } else {
-        toast.error('Failed to upload image');
+        // Show the actual reason from the server (too large, wrong
+        // format, etc.) instead of a generic failure message.
+        toast.error(data?.message || 'Failed to upload image. Please try again.');
       }
     } catch (err) {
       console.error('Error uploading image:', err);
-      toast.error('Failed to upload image');
+      toast.error('Upload failed: server connection lost. Please check your internet connection and try again.');
     } finally {
       setUploading(false);
     }
