@@ -1,5 +1,6 @@
 "use client"
 import { getApiBaseUrl } from '@/lib/getApiBaseUrl'
+import { prepareProfileImage } from '@/lib/imageUpload'
 import { useAuth } from "@/lib/hooks"
 import type React from "react"
 import { useState, useEffect, useRef, useMemo } from "react"
@@ -1074,26 +1075,20 @@ const PlayerProfileCard = () => {
     try {
       if (!token) throw new Error('Not authenticated')
 
-      // Client-side validation
-      const maxSize = 5 * 1024 * 1024 // 5MB
-      if (file.size > maxSize) {
-        toast.error(`File is too large (${(file.size / 1024 / 1024).toFixed(1)}MB). Please select a smaller file under 5MB.`)
+      // Validate the file and auto-compress large phone photos so they
+      // upload successfully instead of failing on the server's 15MB limit.
+      const prepared = await prepareProfileImage(file)
+      if ('error' in prepared) {
+        toast.error(prepared.error)
         return
       }
+      const uploadFile = prepared.file
 
-      const extension = file.name.split('.').pop()?.toLowerCase() || ''
-      const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'bmp']
-      const isImage = file.type.startsWith('image/') || allowedExtensions.includes(extension)
-      if (!isImage) {
-        toast.error(`Invalid file format. Please upload a valid image file (JPEG, PNG, WEBP, etc.).`)
-        return
-      }
-
-      setImageFile(file)
-      setImagePreview(URL.createObjectURL(file))
+      setImageFile(uploadFile)
+      setImagePreview(URL.createObjectURL(uploadFile))
       setIsUpdating(true)
       const formData = new FormData()
-      formData.append('profilePicture', file)
+      formData.append('profilePicture', uploadFile)
       const res = await fetch(`${getApiBaseUrl()}/profile/picture`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
@@ -1134,11 +1129,7 @@ const PlayerProfileCard = () => {
       console.error(err)
       let msg = err instanceof Error ? err.message : 'Upload failed'
       if (msg === 'Failed to fetch') {
-        if (file.size > 2 * 1024 * 1024) {
-          msg = `Upload failed: The file size (${(file.size / 1024 / 1024).toFixed(1)}MB) is too large for the network/server limits. Please try uploading a smaller image file under 2MB.`
-        } else {
-          msg = 'Upload failed: Server connection lost. Please try again with a smaller image or check your internet connection.'
-        }
+        msg = 'Upload failed: server connection lost. Please check your internet connection and try again.'
       }
       toast.error(msg)
       setImagePreview(null)
