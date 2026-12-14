@@ -1076,7 +1076,7 @@ const PlayerProfileCard = () => {
       if (!token) throw new Error('Not authenticated')
 
       // Validate the file and auto-compress large phone photos so they
-      // upload successfully instead of failing on the server's 5MB limit.
+      // upload successfully instead of failing on the server's 15MB limit.
       const prepared = await prepareProfileImage(file)
       if ('error' in prepared) {
         toast.error(prepared.error)
