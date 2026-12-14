@@ -5423,10 +5423,10 @@ const getUsersTeamName = (match: MatchLike, userId: string): string | undefined 
             boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
             bgcolor: '#242424'
           }}>
-            <Table stickyHeader aria-label="xp milestones table" sx={{ borderCollapse: 'separate', '& .MuiTableCell-root': { borderBottom: '1px solid #333' }, '& .xp-milestone-main-row .MuiTableCell-root': { borderBottom: { xs: 'none', sm: '1px solid #333' } } }}>
+            <Table stickyHeader aria-label="xp milestones table" sx={{ borderCollapse: 'separate', '& .MuiTableCell-root': { borderBottom: '1px solid #333' } }}>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ bgcolor: '#2b2b2b !important', color: '#00a896 !important', fontWeight: 800, fontFamily: 'var(--font-woodford-bourne-pro)', fontSize: { xs: '0.85rem', md: '0.95rem' }, py: 2, px: { xs: 1.25, sm: 2 }, whiteSpace: { xs: 'normal', sm: 'nowrap' } }}>
+                  <TableCell sx={{ bgcolor: '#2b2b2b !important', color: '#00a896 !important', fontWeight: 800, fontFamily: 'var(--font-woodford-bourne-pro)', fontSize: { xs: '0.85rem', md: '0.95rem' }, py: 2, whiteSpace: 'nowrap' }}>
                     Level
                   </TableCell>
                   <TableCell
@@ -5437,20 +5437,19 @@ const getUsersTeamName = (match: MatchLike, userId: string): string | undefined 
                       fontFamily: 'var(--font-woodford-bourne-pro)',
                       fontSize: { xs: '0.85rem', md: '0.95rem' },
                       py: 2,
-                      px: { xs: 1.25, sm: 2 },
-                      whiteSpace: { xs: 'normal', sm: 'nowrap' },
-                      position: { xs: 'static', sm: 'sticky' },
+                      whiteSpace: 'nowrap',
+                      position: 'sticky',
                       left: 0,
                       zIndex: 4,
-                      boxShadow: { xs: 'none', sm: '8px 0 12px -12px rgba(0,0,0,0.45)' },
+                      boxShadow: '8px 0 12px -12px rgba(0,0,0,0.45)',
                       borderRight: '1.5px solid rgba(255,255,255,0.15)',
                     }}
                   >
                     Milestone Title
                   </TableCell>
-                  <TableCell sx={{ bgcolor: '#2b2b2b !important', color: '#00a896 !important', fontWeight: 800, fontFamily: 'var(--font-woodford-bourne-pro)', fontSize: { xs: '0.85rem', md: '0.95rem' }, py: 2, px: { xs: 1.25, sm: 2 }, whiteSpace: { xs: 'normal', sm: 'nowrap' } }}>XP Range</TableCell>
-                  <TableCell sx={{ bgcolor: '#2b2b2b !important', color: '#00a896 !important', fontWeight: 800, fontFamily: 'var(--font-woodford-bourne-pro)', fontSize: { xs: '0.85rem', md: '0.95rem' }, py: 2, px: { xs: 1.25, sm: 2 }, whiteSpace: 'nowrap', display: { xs: 'none', sm: 'table-cell' } }}>Description</TableCell>
-                  <TableCell align="center" sx={{ bgcolor: '#2b2b2b !important', color: '#00a896 !important', fontWeight: 800, fontFamily: 'var(--font-woodford-bourne-pro)', fontSize: { xs: '0.85rem', md: '0.95rem' }, py: 2, px: { xs: 1.25, sm: 2 }, whiteSpace: { xs: 'normal', sm: 'nowrap' } }}>Star Color</TableCell>
+                  <TableCell sx={{ bgcolor: '#2b2b2b !important', color: '#00a896 !important', fontWeight: 800, fontFamily: 'var(--font-woodford-bourne-pro)', fontSize: { xs: '0.85rem', md: '0.95rem' }, py: 2, whiteSpace: 'nowrap' }}>XP Range</TableCell>
+                  <TableCell sx={{ bgcolor: '#2b2b2b !important', color: '#00a896 !important', fontWeight: 800, fontFamily: 'var(--font-woodford-bourne-pro)', fontSize: { xs: '0.85rem', md: '0.95rem' }, py: 2, whiteSpace: 'nowrap' }}>Description</TableCell>
+                  <TableCell align="center" sx={{ bgcolor: '#2b2b2b !important', color: '#00a896 !important', fontWeight: 800, fontFamily: 'var(--font-woodford-bourne-pro)', fontSize: { xs: '0.85rem', md: '0.95rem' }, py: 2, whiteSpace: 'nowrap' }}>Star Color</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -5475,16 +5474,14 @@ const getUsersTeamName = (match: MatchLike, userId: string): string | undefined 
                   return milestones.map((row: any, idx: number) => {
                     const rowBg = idx % 2 === 0 ? '#242424' : '#1e1e1e';
                     return (
-                      <React.Fragment key={row.level}>
-                      <TableRow className="xp-milestone-main-row" sx={{ bgcolor: rowBg, '&:hover': { bgcolor: '#2c2c2c' }, transition: 'background-color 0.15s' }}>
+                      <TableRow key={row.level} sx={{ bgcolor: rowBg, '&:hover': { bgcolor: '#2c2c2c' }, transition: 'background-color 0.15s' }}>
                         <TableCell
                           sx={{
                             color: '#00a896',
                             borderBottom: '1px solid #333',
                             fontWeight: 800,
                             fontSize: '0.95rem',
-                            py: 1.5,
-                            px: { xs: 1.25, sm: 2 }
+                            py: 1.5
                           }}
                         >
                           {row.level}
@@ -5496,41 +5493,30 @@ const getUsersTeamName = (match: MatchLike, userId: string): string | undefined 
                             fontWeight: 700,
                             fontFamily: 'var(--font-woodford-bourne-pro)',
                             fontSize: '0.9rem',
-                            py: 1.5,
-                            px: { xs: 1.25, sm: 2 },
-                            wordBreak: 'normal',
-                            overflowWrap: 'break-word',
-                            position: { xs: 'static', sm: 'sticky' },
+                            position: 'sticky',
                             left: 0,
                             zIndex: 2,
                             bgcolor: rowBg,
-                            boxShadow: { xs: 'none', sm: '8px 0 12px -12px rgba(0,0,0,0.62)' },
+                            boxShadow: '8px 0 12px -12px rgba(0,0,0,0.62)',
                             borderRight: '1.5px solid rgba(255,255,255,0.15)',
                             transition: 'background-color 0.15s',
                             '.MuiTableRow-root:hover &': {
                               bgcolor: '#2c2c2c',
-                              boxShadow: { xs: 'none', sm: '8px 0 12px -12px rgba(0,0,0,0.72)' },
+                              boxShadow: '8px 0 12px -12px rgba(0,0,0,0.72)',
                             },
                           }}
                         >
                           {row.title}
                         </TableCell>
-                        <TableCell sx={{ color: '#F1C40F', fontWeight: 700, fontSize: '0.9rem', borderBottom: '1px solid #333', py: 1.5, px: { xs: 1.25, sm: 2 }, whiteSpace: { xs: 'normal', sm: 'nowrap' } }}>{row.range}</TableCell>
-                        <TableCell sx={{ color: 'rgba(255,255,255,0.85)', borderBottom: '1px solid #333', fontSize: '0.85rem', py: 1.5, px: { xs: 1.25, sm: 2 }, display: { xs: 'none', sm: 'table-cell' }, minWidth: { sm: 180 }, wordBreak: 'normal', overflowWrap: 'break-word' }}>{row.desc}</TableCell>
-                        <TableCell align="center" sx={{ borderBottom: '1px solid #333', py: 1.5, px: { xs: 1.25, sm: 2 } }}>
-                          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: 'center', justifyContent: 'center', gap: { xs: 0.5, sm: 1 } }}>
-                            <Box sx={{ width: 16, height: 16, flexShrink: 0, borderRadius: '50%', bgcolor: row.color, border: '1px solid rgba(255,255,255,0.3)', boxShadow: `0 0 8px ${row.color}66` }} />
-                            <Typography sx={{ color: 'white', fontSize: '0.85rem', fontWeight: 600, textAlign: 'center', lineHeight: 1.2, wordBreak: 'normal' }}>{row.label}</Typography>
+                        <TableCell sx={{ color: '#F1C40F', fontWeight: 700, fontSize: '0.9rem', borderBottom: '1px solid #333', py: 1.5 }}>{row.range}</TableCell>
+                        <TableCell sx={{ color: 'rgba(255,255,255,0.85)', borderBottom: '1px solid #333', fontSize: '0.85rem', py: 1.5 }}>{row.desc}</TableCell>
+                        <TableCell align="center" sx={{ borderBottom: '1px solid #333', py: 1.5 }}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+                            <Box sx={{ width: 16, height: 16, borderRadius: '50%', bgcolor: row.color, border: '1px solid rgba(255,255,255,0.3)', boxShadow: `0 0 8px ${row.color}66` }} />
+                            <Typography sx={{ color: 'white', fontSize: '0.85rem', fontWeight: 600 }}>{row.label}</Typography>
                           </Box>
                         </TableCell>
                       </TableRow>
-                      {/* Mobile: description gets its own full-width row so words never break mid-word */}
-                      <TableRow sx={{ display: { xs: 'table-row', sm: 'none' }, bgcolor: rowBg }}>
-                        <TableCell colSpan={5} sx={{ color: 'rgba(255,255,255,0.85)', borderBottom: '1px solid #333', fontSize: '0.85rem', px: 1.25, pt: 0, pb: 1.5, wordBreak: 'normal', overflowWrap: 'break-word' }}>
-                          {row.desc}
-                        </TableCell>
-                      </TableRow>
-                      </React.Fragment>
                     );
                   });
                 })()}
