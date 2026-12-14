@@ -597,6 +597,7 @@ type LeagueMetricValues = {
   maxSingleGoals?: number;
   maxSingleAssists?: number;
   maxSingleMotmVotes?: number;
+  appearances?: number;
 };
 
 type CardLeagueScope = 'all' | 'current';
@@ -772,6 +773,7 @@ const createEmptyLeagueMetrics = (): LeagueMetricValues => ({
   maxSingleGoals: 0,
   maxSingleAssists: 0,
   maxSingleMotmVotes: 0,
+  appearances: 0,
 });
 
 const averageLeagueMetrics = (entries: Array<LeagueMetricValues | null | undefined>): LeagueMetricValues | null => {
@@ -783,18 +785,31 @@ const averageLeagueMetrics = (entries: Array<LeagueMetricValues | null | undefin
   const validEntries = entries.filter((entry): entry is LeagueMetricValues => Boolean(entry));
   if (validEntries.length === 0) return null;
 
+  // Per-match metrics combine weighted by appearances (league total /
+  // total appearances across leagues); wins/maxSingle stay equal-weight.
+  const weightedKeys = new Set<keyof LeagueMetricValues>([
+    'goals', 'assists', 'cleanSheets', 'defence', 'motmVotes', 'defensiveImpactVotes', 'impact',
+    'expectedGoals', 'expectedAssists', 'expectedCleanSheets', 'winRate',
+  ]);
+  const canWeight = validEntries.every((entry) => toStatNumber(entry.appearances) > 0);
+  const totalAppearances = validEntries.reduce((sum, entry) => sum + toStatNumber(entry.appearances), 0);
+
   const totals = createEmptyLeagueMetrics();
   validEntries.forEach((entry) => {
     metricKeys.forEach((key) => {
-      totals[key] = (totals[key] || 0) + toStatNumber(entry[key]);
+      const weight = canWeight && weightedKeys.has(key) ? toStatNumber(entry.appearances) : 1;
+      totals[key] = (totals[key] || 0) + toStatNumber(entry[key]) * weight;
     });
   });
 
   const count = validEntries.length;
-  return metricKeys.reduce((acc, key) => {
-    acc[key] = Number(((totals[key] || 0) / count).toFixed(2));
+  const combined = metricKeys.reduce((acc, key) => {
+    const divisor = canWeight && weightedKeys.has(key) ? totalAppearances : count;
+    acc[key] = Number(((totals[key] || 0) / divisor).toFixed(2));
     return acc;
   }, createEmptyLeagueMetrics());
+  combined.appearances = totalAppearances;
+  return combined;
 };
 
 const normalizeLeagueMetrics = (entry: unknown): LeagueMetricValues | null => {
@@ -816,6 +831,11 @@ const normalizeLeagueMetrics = (entry: unknown): LeagueMetricValues | null => {
     maxSingleGoals: record.maxSingleGoals !== undefined ? toStatNumber(record.maxSingleGoals) : undefined,
     maxSingleAssists: record.maxSingleAssists !== undefined ? toStatNumber(record.maxSingleAssists) : undefined,
     maxSingleMotmVotes: record.maxSingleMotmVotes !== undefined ? toStatNumber(record.maxSingleMotmVotes) : undefined,
+    appearances: record.appearances !== undefined
+      ? toStatNumber(record.appearances)
+      : ((record as Record<string, unknown>).matches !== undefined
+        ? toStatNumber((record as Record<string, unknown>).matches)
+        : undefined),
   };
 };
 
@@ -835,7 +855,6 @@ const resolveLeagueAverageFromPayload = (payload: unknown): LeagueMetricValues =
   if (!payload || typeof payload !== 'object') return createEmptyLeagueMetrics();
   const record = payload as Record<string, any>;
 
-  const totalPlayers = toStatNumber(record.totalPlayers) || 1;
   const totals = record.leagueTotals;
   const avg = record.leagueAvg || {};
 
@@ -856,34 +875,36 @@ const resolveLeagueAverageFromPayload = (payload: unknown): LeagueMetricValues =
       maxSingleGoals: toStatNumber(avg.maxSingleGoals),
       maxSingleAssists: toStatNumber(avg.maxSingleAssists),
       maxSingleMotmVotes: toStatNumber(avg.maxSingleMotmVotes),
+      appearances: toStatNumber(record.leagueTotals?.matches),
     };
   }
 
   if (totals && typeof totals === 'object') {
     const totalMatches = Math.max(toStatNumber(totals.matches), 1);
+    // League average = league total / total player-match appearances
     return {
-      goals: toStatNumber(totals.goals) / totalPlayers,
-      assists: toStatNumber(totals.assists) / totalPlayers,
-      cleanSheets: toStatNumber(totals.cleanSheets) / totalPlayers,
-      defence: toStatNumber(totals.defence) / totalPlayers,
-      motmVotes: toStatNumber(totals.motmVotes) / totalPlayers,
-      defensiveImpactVotes: toStatNumber(totals.defensiveImpactVotes) / totalPlayers,
+      goals: toStatNumber(totals.goals) / totalMatches,
+      assists: toStatNumber(totals.assists) / totalMatches,
+      cleanSheets: toStatNumber(totals.cleanSheets) / totalMatches,
+      defence: toStatNumber(totals.defence) / totalMatches,
+      motmVotes: toStatNumber(totals.motmVotes) / totalMatches,
+      defensiveImpactVotes: toStatNumber(totals.defensiveImpactVotes) / totalMatches,
       impact: toStatNumber(avg.impact),
       expectedGoals: toStatNumber(totals.goals) / totalMatches,
       expectedAssists: toStatNumber(totals.assists) / totalMatches,
       expectedCleanSheets: toStatNumber(totals.cleanSheets) / totalMatches,
       winRate: totals.wins !== undefined ? (toStatNumber(totals.wins) / totalMatches) * 100 : avg.winRate,
-      wins: totals.wins !== undefined ? toStatNumber(totals.wins) / totalPlayers : 0,
+      wins: totals.wins !== undefined ? toStatNumber(totals.wins) / totalMatches : 0,
       maxSingleGoals: toStatNumber(avg.maxSingleGoals),
       maxSingleAssists: toStatNumber(avg.maxSingleAssists),
       maxSingleMotmVotes: toStatNumber(avg.maxSingleMotmVotes),
+      appearances: toStatNumber(totals.matches),
     };
   }
 
   // Fallback 1: Calculate from record.playerTotals
   if (record.playerTotals && typeof record.playerTotals === 'object') {
     const playersTotalsList = Object.values(record.playerTotals);
-    const count = playersTotalsList.length || 1;
     const sum = createEmptyLeagueMetrics();
     let totalMatches = 0;
     let totalWins = 0;
@@ -900,19 +921,21 @@ const resolveLeagueAverageFromPayload = (payload: unknown): LeagueMetricValues =
       totalWins += toStatNumber(pt.wins || 0);
     });
     const finalMatches = Math.max(totalMatches, 1);
+    // League average = league total / total player-match appearances
     return {
-      goals: sum.goals / count,
-      assists: sum.assists / count,
-      cleanSheets: sum.cleanSheets / count,
-      defence: sum.defence / count,
-      motmVotes: sum.motmVotes / count,
-      defensiveImpactVotes: sum.defensiveImpactVotes / count,
-      impact: avg.impact !== undefined ? toStatNumber(avg.impact) : sum.impact / count,
+      goals: sum.goals / finalMatches,
+      assists: sum.assists / finalMatches,
+      cleanSheets: sum.cleanSheets / finalMatches,
+      defence: sum.defence / finalMatches,
+      motmVotes: sum.motmVotes / finalMatches,
+      defensiveImpactVotes: sum.defensiveImpactVotes / finalMatches,
+      impact: avg.impact !== undefined ? toStatNumber(avg.impact) : sum.impact / finalMatches,
       expectedGoals: sum.goals / finalMatches,
       expectedAssists: sum.assists / finalMatches,
       expectedCleanSheets: sum.cleanSheets / finalMatches,
       winRate: (totalWins / finalMatches) * 100,
-      wins: totalWins / count,
+      wins: totalWins / finalMatches,
+      appearances: totalMatches,
     };
   }
 
