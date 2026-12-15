@@ -22,7 +22,8 @@ import {
   useMediaQuery,
 } from '@mui/material';
 import Link from 'next/link';
-import { Country } from 'country-state-city';
+import { COUNTRIES } from '@/lib/countries';
+import { cloudinaryThumb } from '@/lib/cloudinaryThumb';
 import { useAuth } from '@/lib/hooks';
 import WorldRankingLoadingSkeleton from '@/Components/loading/WorldRankingLoadingSkeleton';
 import PageHeader from '@/Components/PageHeader';
@@ -122,7 +123,7 @@ export default function WorldRankingTable() {
 
   const countries = useMemo(() => {
     try {
-      return Country.getAllCountries().map(c => c.name).sort((a, b) => a.localeCompare(b));
+      return COUNTRIES.map(c => c.name).sort((a, b) => a.localeCompare(b));
     } catch {
       const set = new Set<string>();
       (data?.players || []).forEach(p => { if (p.country) set.add(p.country); });
@@ -1140,7 +1141,7 @@ export default function WorldRankingTable() {
                         >
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.75, sm: 1.25, md: 1.75 }, overflow: 'hidden' }}>
                             <Avatar
-                              src={p.profilePicture}
+                              src={cloudinaryThumb(p.profilePicture, 96)}
                               sx={{
                                 width: { xs: 30, sm: 36, md: 38 },
                                 height: { xs: 30, sm: 36, md: 38 },
