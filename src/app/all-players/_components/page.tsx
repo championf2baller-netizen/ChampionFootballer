@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { getApiBaseUrl } from '@/lib/getApiBaseUrl';
 import PageHeader from '@/Components/PageHeader';
+import { cloudinaryThumb } from '@/lib/cloudinaryThumb';
 import dynamic from 'next/dynamic';
 import {
   Container,
@@ -2037,7 +2038,9 @@ const AllPlayersPage = () => {
                                   {player.profilePicture ? (
                                     <Box
                                       component="img"
-                                      src={player.profilePicture}
+                                      src={cloudinaryThumb(player.profilePicture, 96)}
+                                      loading="lazy"
+                                      decoding="async"
                                       alt={player.name}
                                       sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                                     />
