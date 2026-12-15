@@ -24,6 +24,7 @@ import {
   // Divider,
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
+import { dedupFetch, invalidateDedupCache } from '@/lib/dedupFetch';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import CloseIcon from '@mui/icons-material/Close';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -1573,7 +1574,7 @@ export default function NavigationBar() {
         console.log('✅ Using userId:', userId);
       }
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/notifications?userId=${userId}`, {
+      const response = await dedupFetch(`${process.env.NEXT_PUBLIC_API_URL}/notifications?userId=${userId}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -1655,6 +1656,7 @@ export default function NavigationBar() {
         return;
       }
       
+      invalidateDedupCache();
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/notifications/${notificationId}/read`, {
         method: 'PATCH',
         headers: {
@@ -1680,6 +1682,7 @@ export default function NavigationBar() {
   const deleteNotificationById = async (notificationId: string): Promise<boolean> => {
     try {
       if (!token) return false;
+      invalidateDedupCache();
       const encodedId = encodeURIComponent(notificationId);
       const urlCandidates = [
         `${process.env.NEXT_PUBLIC_API_URL}/notifications/${encodedId}`,
@@ -1741,6 +1744,7 @@ export default function NavigationBar() {
     try {
       if (!token || !user?.id) return;
 
+      invalidateDedupCache();
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/notifications/clear-all`, {
         method: 'DELETE',
         headers: {
@@ -1789,7 +1793,8 @@ export default function NavigationBar() {
       await Promise.all(
         unreadIds.map(async (id) => {
           try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/notifications/${encodeURIComponent(id)}/read`, {
+            invalidateDedupCache();
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/notifications/${encodeURIComponent(id)}/read`, {
               method: 'PATCH',
               headers: {
                 'Content-Type': 'application/json',
@@ -2010,11 +2015,18 @@ const [matchMetaCache, setMatchMetaCache] = useState<Record<string, {
       
       // Poll every 60 seconds (reduced from 30s to minimize loading issues)
       const interval = setInterval(() => {
-        // Only fetch if notification panel is NOT open to prevent disruption
-        if (!openNotifications) {
+        // Only fetch if notification panel is NOT open to prevent disruption,
+        // and never poll from a hidden/background tab
+        if (!openNotifications && !document.hidden) {
           fetchNotifications();
         }
       }, 60000); // Changed from 30000ms to 60000ms (1 minute)
+      const handleVisibility = () => {
+        if (!document.hidden && !openNotifications) {
+          fetchNotifications();
+        }
+      };
+      document.addEventListener('visibilitychange', handleVisibility);
       
       // 🆕 Listen for custom refresh events (e.g., after voting)
       const handleRefreshEvent = (evt: Event) => {
@@ -2035,6 +2047,7 @@ const [matchMetaCache, setMatchMetaCache] = useState<Record<string, {
       return () => {
         console.log('🛑 Clearing notification interval...'); 
         clearInterval(interval);
+        document.removeEventListener('visibilitychange', handleVisibility);
         window.removeEventListener('refresh-notifications', handleRefreshEvent);
       };
     } else {
