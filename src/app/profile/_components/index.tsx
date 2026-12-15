@@ -37,7 +37,7 @@ import {
   Select,
   InputAdornment,
 } from "@mui/material"
-import { Country, State, City } from "country-state-city"
+import { COUNTRIES } from "@/lib/countries"
 import { styled } from "@mui/material/styles"
 import { updateProfile, deleteProfile, deleteProfilePicture } from "@/lib/api"
 import { cacheManager } from "@/lib/cacheManager"
@@ -61,7 +61,8 @@ import { mergeUser, syncWithStorage } from "@/lib/features/authSlice"
 import ProfileSettingsLoadingSkeleton from "@/Components/loading/ProfileSettingsLoadingSkeleton"
 import { getAvatarBackgroundColor, getAvatarInitials } from "@/lib/avatarInitials"
 
-// Country/State dropdowns are powered by country-state-city for parity with join/register flow.
+// Country list is the lite static list; state/city data lazy-loads from
+// country-state-city on demand so its ~8MB dataset stays out of this bundle.
 
 
 // ===== THEME (brand palette reused) =====
@@ -461,8 +462,8 @@ const PlayerProfileCard = () => {
   const [stateProvince, setStateProvince] = useState(user?.state || "")
   const [city, setCity] = useState(user?.city || "")
   const [phone, setPhone] = useState(user?.phone || "")
-  const phoneCountries = useMemo(() => Country.getAllCountries(), [])
-  const profileCountries = useMemo(() => Country.getAllCountries(), [])
+  const phoneCountries = COUNTRIES
+  const profileCountries = COUNTRIES
   const selectedProfileCountryCode = useMemo(() => {
     const normalizedCountry = String(country || "").trim().toLowerCase()
     if (!normalizedCountry) return ""
@@ -471,33 +472,58 @@ const PlayerProfileCard = () => {
     )
     return matched?.isoCode || ""
   }, [country, profileCountries])
-  const profileCitiesAndStates = useMemo(() => {
-    if (!selectedProfileCountryCode) return []
-    try {
-      const sts = State.getStatesOfCountry(selectedProfileCountryCode) || []
-      const cts = City.getCitiesOfCountry(selectedProfileCountryCode) || []
-      const uniqueNames = new Set<string>()
-      
-      sts.forEach(s => {
-        if (s && s.name) {
-          const name = normalizeLocationName(s.name) || s.name
-          if (name) uniqueNames.add(name)
-        }
+  const [profileCitiesAndStates, setProfileCitiesAndStates] = useState<string[]>([])
+  useEffect(() => {
+    if (!selectedProfileCountryCode) {
+      setProfileCitiesAndStates([])
+      return
+    }
+    let cancelled = false
+    import("country-state-city")
+      .then(({ State, City }) => {
+        if (cancelled) return
+        const sts = State.getStatesOfCountry(selectedProfileCountryCode) || []
+        const cts = City.getCitiesOfCountry(selectedProfileCountryCode) || []
+        const uniqueNames = new Set<string>()
+        sts.forEach((st) => {
+          if (st && st.name) {
+            const name = normalizeLocationName(st.name) || st.name
+            if (name) uniqueNames.add(name)
+          }
+        })
+        cts.forEach((ct) => {
+          if (ct && ct.name) {
+            const name = normalizeLocationName(ct.name) || ct.name
+            if (name) uniqueNames.add(name)
+          }
+        })
+        setProfileCitiesAndStates(
+          Array.from(uniqueNames).sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }))
+        )
       })
-      
-      cts.forEach(c => {
-        if (c && c.name) {
-          const name = normalizeLocationName(c.name) || c.name
-          if (name) uniqueNames.add(name)
-        }
+      .catch((e) => {
+        console.error(e)
+        if (!cancelled) setProfileCitiesAndStates([])
       })
-      
-      return Array.from(uniqueNames).sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }))
-    } catch (e) {
-      console.error(e)
-      return []
+    return () => {
+      cancelled = true
     }
   }, [selectedProfileCountryCode])
+  // Prefetch the state/city dataset on idle so the dropdown is instant when opened.
+  useEffect(() => {
+    const prefetch = () => {
+      void import("country-state-city").catch(() => {})
+    }
+    const ric = (window as any).requestIdleCallback as
+      | ((cb: () => void, opts?: { timeout: number }) => number)
+      | undefined
+    if (ric) {
+      const id = ric(prefetch, { timeout: 4000 })
+      return () => (window as any).cancelIdleCallback?.(id)
+    }
+    const t = window.setTimeout(prefetch, 3000)
+    return () => window.clearTimeout(t)
+  }, [])
   const phoneCountryStorageKey = useMemo(
     () => `profilePhoneCountryCode:${String(user?.id || "me")}`,
     [user?.id]
