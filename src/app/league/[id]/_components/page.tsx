@@ -102,6 +102,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import MatchDetailModal from '@/Components/MatchDetailModal';
 import LeagueViewToggle from './LeagueViewToggle';
 import { useCombinedMatchRefresh } from '@/lib/useMatchAutoRefresh';
+import { cloudinaryThumb } from '@/lib/cloudinaryThumb';
 // import { LeaderboardResponse } from '@/types/api';
 import SignalCellularAltIcon from '@mui/icons-material/SignalCellularAlt';
 import ShirtImg from '@/Components/images/orage.png'
@@ -1788,7 +1789,7 @@ export default function LeagueDetailPage() {
 
     // 🔄 Auto-refresh: Event-driven (immediate) + Periodic check every 1 minute
     // This handles both manual operations AND automatic match completion detection
-    useCombinedMatchRefresh(fetchLeagueDetails, 60000); // Check every 60 seconds
+    useCombinedMatchRefresh(fetchLeagueDetails, 300000); // SSE refreshes immediately; 5-min safety-net poll only
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
@@ -5117,7 +5118,9 @@ export default function LeagueDetailPage() {
                                                                                         {member.profilePicture ? (
                                                                                             <Box
                                                                                                 component="img"
-                                                                                                src={member.profilePicture}
+                                                                                                src={cloudinaryThumb(member.profilePicture, 96)}
+                                                                                                loading="lazy"
+                                                                                                decoding="async"
                                                                                                 alt={memberDisplayName}
                                                                                                 sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                                                                                             />
@@ -5479,7 +5482,7 @@ export default function LeagueDetailPage() {
                                                                         }}>
                                                                             {/* Home Team */}
                                                                             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '28%', minWidth: 0 }}>
-                                                                                <Image src={resolveImageUrl(match.homeTeamImage || HomeTeamImage)} alt={match.homeTeamName || 'Home'} width={50} height={50} style={{ objectFit: 'contain' }} />
+                                                                                <Image src={cloudinaryThumb(resolveImageUrl(match.homeTeamImage || HomeTeamImage), 128)} alt={match.homeTeamName || 'Home'} width={50} height={50} style={{ objectFit: 'contain' }} />
                                                                                 <Typography sx={{
                                                                                     color: '#ffffff',
                                                                                     fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
@@ -5510,7 +5513,7 @@ export default function LeagueDetailPage() {
 
                                                                             {/* Away Team */}
                                                                             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '28%', minWidth: 0 }}>
-                                                                                <Image src={resolveImageUrl(match.awayTeamImage || AwayTeamImage)} alt={match.awayTeamName || 'Away'} width={50} height={50} style={{ objectFit: 'contain' }} />
+                                                                                <Image src={cloudinaryThumb(resolveImageUrl(match.awayTeamImage || AwayTeamImage), 128)} alt={match.awayTeamName || 'Away'} width={50} height={50} style={{ objectFit: 'contain' }} />
                                                                                 <Typography sx={{
                                                                                     color: '#ffffff',
                                                                                     fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
@@ -6096,7 +6099,7 @@ export default function LeagueDetailPage() {
                                                                         }}>
                                                                             {/* Home Team */}
                                                                             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '28%', minWidth: 0 }}>
-                                                                                <Image src={resolveImageUrl(match.homeTeamImage || HomeTeamImage)} alt={match.homeTeamName || match.homeTeam || 'Home'} width={50} height={50} style={{ objectFit: 'contain' }} />
+                                                                                <Image src={cloudinaryThumb(resolveImageUrl(match.homeTeamImage || HomeTeamImage), 128)} alt={match.homeTeamName || match.homeTeam || 'Home'} width={50} height={50} style={{ objectFit: 'contain' }} />
                                                                                 <Typography sx={{
                                                                                     color: '#ffffff',
                                                                                     fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
@@ -6135,7 +6138,7 @@ export default function LeagueDetailPage() {
 
                                                                             {/* Away Team */}
                                                                             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '28%', minWidth: 0 }}>
-                                                                                <Image src={resolveImageUrl(match.awayTeamImage || AwayTeamImage)} alt={match.awayTeamName || match.awayTeam || 'Away'} width={50} height={50} style={{ objectFit: 'contain' }} />
+                                                                                <Image src={cloudinaryThumb(resolveImageUrl(match.awayTeamImage || AwayTeamImage), 128)} alt={match.awayTeamName || match.awayTeam || 'Away'} width={50} height={50} style={{ objectFit: 'contain' }} />
                                                                                 <Typography sx={{
                                                                                     color: '#ffffff',
                                                                                     fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
@@ -7746,7 +7749,7 @@ export default function LeagueDetailPage() {
                                                                                     >
                                                                                         {leaderboardAvatarSrc ? (
                                                                                             <Image
-                                                                                                src={resolveImageUrl(leaderboardAvatarSrc)}
+                                                                                                src={cloudinaryThumb(resolveImageUrl(leaderboardAvatarSrc), 96)}
                                                                                                 alt={leaderboardPlayerName || 'Player'}
                                                                                                 width={32}
                                                                                                 height={32}
@@ -8004,7 +8007,7 @@ export default function LeagueDetailPage() {
                                                     >
                                                         {leaderboardAvatarSrc ? (
                                                             <Image
-                                                                src={resolveImageUrl(leaderboardAvatarSrc)}
+                                                                src={cloudinaryThumb(resolveImageUrl(leaderboardAvatarSrc), 96)}
                                                                 alt={leaderboardPlayerName || 'Player'}
                                                                 width={32}
                                                                 height={32}
