@@ -18,6 +18,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import LogoutIcon from '@mui/icons-material/Logout';
 import ShieldIcon from '@mui/icons-material/Security';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
+import { cloudinaryThumb } from '@/lib/cloudinaryThumb';
 import HomeIcon from '@mui/icons-material/Home';
 import GavelIcon from '@mui/icons-material/Gavel';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
@@ -1327,7 +1328,7 @@ const formatTeamNameWithTeam = (name?: string | null): string => {
                   ) : (
                     (viewMatchModal?.homeTeamUsers || []).map((u: any, idx: number) => (
                       <Box key={idx} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Avatar src={u.profilePicture} sx={{ width: 24, height: 24, fontSize: '0.7rem' }}>{(u.firstName || 'P').charAt(0)}</Avatar>
+                        <Avatar src={cloudinaryThumb(u.profilePicture, 96)} sx={{ width: 24, height: 24, fontSize: '0.7rem' }}>{(u.firstName || 'P').charAt(0)}</Avatar>
                         <Typography variant="body2" sx={{ color: '#fff' }}>{u.firstName} {u.lastName}</Typography>
                       </Box>
                     ))
@@ -1346,7 +1347,7 @@ const formatTeamNameWithTeam = (name?: string | null): string => {
                   ) : (
                     (viewMatchModal?.awayTeamUsers || []).map((u: any, idx: number) => (
                       <Box key={idx} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Avatar src={u.profilePicture} sx={{ width: 24, height: 24, fontSize: '0.7rem' }}>{(u.firstName || 'P').charAt(0)}</Avatar>
+                        <Avatar src={cloudinaryThumb(u.profilePicture, 96)} sx={{ width: 24, height: 24, fontSize: '0.7rem' }}>{(u.firstName || 'P').charAt(0)}</Avatar>
                         <Typography variant="body2" sx={{ color: '#fff' }}>{u.firstName} {u.lastName}</Typography>
                       </Box>
                     ))
@@ -1481,7 +1482,7 @@ const formatTeamNameWithTeam = (name?: string | null): string => {
                   <Chip label="No players on pitch" sx={{ bgcolor: 'rgba(0,0,0,0.5)', color: '#94a3b8' }} />
                 ) : (
                   (pitchMatchModal?.homeTeamUsers || []).map((u: any, idx: number) => (
-                    <Chip key={idx} avatar={<Avatar src={u.profilePicture}>{(u.firstName || 'P').charAt(0)}</Avatar>} label={`${u.firstName} #${u.shirtNumber || (idx + 1)}`} sx={{ bgcolor: '#3b82f6', color: '#fff', fontWeight: 700 }} />
+                    <Chip key={idx} avatar={<Avatar src={cloudinaryThumb(u.profilePicture, 96)}>{(u.firstName || 'P').charAt(0)}</Avatar>} label={`${u.firstName} #${u.shirtNumber || (idx + 1)}`} sx={{ bgcolor: '#3b82f6', color: '#fff', fontWeight: 700 }} />
                   ))
                 )}
               </Box>
@@ -1495,7 +1496,7 @@ const formatTeamNameWithTeam = (name?: string | null): string => {
                   <Chip label="No players on pitch" sx={{ bgcolor: 'rgba(0,0,0,0.5)', color: '#94a3b8' }} />
                 ) : (
                   (pitchMatchModal?.awayTeamUsers || []).map((u: any, idx: number) => (
-                    <Chip key={idx} avatar={<Avatar src={u.profilePicture}>{(u.firstName || 'P').charAt(0)}</Avatar>} label={`${u.firstName} #${u.shirtNumber || (idx + 1)}`} sx={{ bgcolor: '#ef4444', color: '#fff', fontWeight: 700 }} />
+                    <Chip key={idx} avatar={<Avatar src={cloudinaryThumb(u.profilePicture, 96)}>{(u.firstName || 'P').charAt(0)}</Avatar>} label={`${u.firstName} #${u.shirtNumber || (idx + 1)}`} sx={{ bgcolor: '#ef4444', color: '#fff', fontWeight: 700 }} />
                   ))
                 )}
               </Box>

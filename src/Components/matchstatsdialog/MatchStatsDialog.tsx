@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { dedupFetch } from '@/lib/dedupFetch';
+import { cloudinaryThumb } from '@/lib/cloudinaryThumb';
 import {
     Box,
     Typography,
@@ -378,7 +380,7 @@ const VotedPlayerAvatar = ({
         return (
             <Box
                 component="img"
-                src={profilePicture}
+                src={cloudinaryThumb(profilePicture, 96)}
                 alt={fullName}
                 sx={{
                     width: 44,
@@ -437,7 +439,7 @@ const PlayerInitialsAvatar = ({
 
     return (
         <Avatar
-            src={profilePicture || undefined}
+            src={cloudinaryThumb(profilePicture, 96) || undefined}
             sx={{
                 width: size,
                 height: size,
@@ -705,7 +707,7 @@ const PlayMatchPagee: React.FC<EmbeddedControlProps> = (props) => {
         try {
             setLeaguesLoading(true);
             // Try primary endpoint
-            let res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/leagues`, {
+            let res = await dedupFetch(`${process.env.NEXT_PUBLIC_API_URL}/leagues`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             if (res.status === 404 || res.status === 405) {
@@ -1159,7 +1161,7 @@ const PlayMatchPagee: React.FC<EmbeddedControlProps> = (props) => {
                 setLoading(true);
 
                 // FIRST: Fetch all available leagues to verify preferred league exists and get complete league object
-                let leaguesRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/leagues`, {
+                let leaguesRes = await dedupFetch(`${process.env.NEXT_PUBLIC_API_URL}/leagues`, {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (leaguesRes.status === 404 || leaguesRes.status === 405) {
@@ -1382,7 +1384,7 @@ const PlayMatchPagee: React.FC<EmbeddedControlProps> = (props) => {
                 console.log('MatchStatsDialog: auto-select latest league/match - start');
                 setLoading(true);
                 // Load leagues
-                let res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/leagues`, { headers: { Authorization: `Bearer ${token}` } });
+                let res = await dedupFetch(`${process.env.NEXT_PUBLIC_API_URL}/leagues`, { headers: { Authorization: `Bearer ${token}` } });
                 if (res.status === 404 || res.status === 405) {
                     res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/leagues/all`, { headers: { Authorization: `Bearer ${token}` } });
                     if (res.status === 404 || res.status === 405) {

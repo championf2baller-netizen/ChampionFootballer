@@ -1,4 +1,4 @@
-import { Country } from "country-state-city";
+import { COUNTRIES } from "./countries";
 
 export type PhoneDigitRule = {
   min: number;
@@ -206,7 +206,7 @@ const PHONE_DIGIT_RULES_BY_ISO: Record<string, { min: number; max: number }> = {
   ZW: { min: 9, max: 9 },
 };
 
-const ALL_COUNTRIES = Country.getAllCountries();
+const ALL_COUNTRIES = COUNTRIES;
 
 const COUNTRY_BY_ISO = new Map(
   ALL_COUNTRIES.map((country) => [country.isoCode.toUpperCase(), country] as const)

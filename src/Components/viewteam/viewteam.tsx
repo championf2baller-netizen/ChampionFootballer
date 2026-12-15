@@ -671,10 +671,17 @@ export default function TeamPreviewScreen({ leagueId, matchId }: { leagueId?: st
       }
     };
 
-    const id = setInterval(pullLatestLayout, 5000);
+    const id = setInterval(() => {
+      if (!document.hidden) pullLatestLayout();
+    }, 5000);
+    const onVisible = () => {
+      if (!document.hidden) pullLatestLayout();
+    };
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       active = false;
       clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [leagueId, matchId, token, dataLoaded, canEditAnyFormation]);
 
