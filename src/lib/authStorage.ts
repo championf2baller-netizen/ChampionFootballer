@@ -1,6 +1,7 @@
 'use client';
 
 import Cookies from 'js-cookie';
+import { cookieExpiresDays, getTokenExpiryMs, isTokenExpired } from './tokenExpiry';
 
 // Define proper interfaces for League, Match, etc.
 interface League {
@@ -109,8 +110,10 @@ function persistAll(user: UserProfile, userData: UserDataShape, token: string): 
   localStorage.setItem('userData', JSON.stringify(userData));
   localStorage.setItem('token', token);
 
-  const expiryDate = new Date();
-  expiryDate.setFullYear(expiryDate.getFullYear() + 1);
+  // Session lifetime follows the JWT's own expiry (7 days), not 1 year:
+  // a longer session left users "logged in" with a dead token.
+  const tokenExpiryMs = getTokenExpiryMs(token);
+  const expiryDate = new Date(tokenExpiryMs ?? Date.now() + 7 * 24 * 60 * 60 * 1000);
   localStorage.setItem('sessionExpiry', expiryDate.toISOString());
 
   // Backup bundle
@@ -127,11 +130,11 @@ function persistAll(user: UserProfile, userData: UserDataShape, token: string): 
   sessionStorage.setItem('authData', serialized);
 
   // Cookies for middleware - CRITICAL: Must set token properly
-  Cookies.set('token', token, { expires: 365, path: '/', sameSite: 'lax' });
-  Cookies.set('auth_token', token, { expires: 365, path: '/', sameSite: 'lax' });
+  Cookies.set('token', token, { expires: cookieExpiresDays(token), path: '/', sameSite: 'lax' });
+  Cookies.set('auth_token', token, { expires: cookieExpiresDays(token), path: '/', sameSite: 'lax' });
   
   // document.cookie fallback
-  const maxAge = 365 * 24 * 60 * 60;
+  const maxAge = Math.max(0, Math.floor((expiryDate.getTime() - Date.now()) / 1000));
   document.cookie = `token=${token}; path=/; max-age=${maxAge}; SameSite=Lax`;
   document.cookie = `auth_token=${token}; path=/; max-age=${maxAge}; SameSite=Lax`;
 
@@ -167,8 +170,8 @@ export const authStorage = {
       const localToken = localStorage.getItem('token') || undefined;
 
       const restoreTokenCookies = (tokenToRestore: string): string => {
-        Cookies.set('token', tokenToRestore, { expires: 365, path: '/', sameSite: 'lax' });
-        Cookies.set('auth_token', tokenToRestore, { expires: 365, path: '/', sameSite: 'lax' });
+        Cookies.set('token', tokenToRestore, { expires: cookieExpiresDays(tokenToRestore), path: '/', sameSite: 'lax' });
+        Cookies.set('auth_token', tokenToRestore, { expires: cookieExpiresDays(tokenToRestore), path: '/', sameSite: 'lax' });
         localStorage.setItem('token', tokenToRestore);
         return tokenToRestore;
       };
@@ -238,6 +241,8 @@ export const authStorage = {
           }
         }
 
+        if (isTokenExpired(token)) return null;
+
         return {
           token,
           user: standardizeUserProfile(JSON.parse(user) as UserProfile),
@@ -250,7 +255,7 @@ export const authStorage = {
       const local = localStorage.getItem('authData');
       if (local) {
         const parsed = JSON.parse(local) as AuthData;
-        if (!parsed.token) return null;
+        if (!parsed.token || isTokenExpired(parsed.token)) return null;
         if (!cookieToken) {
           restoreTokenCookies(parsed.token);
         }
@@ -266,7 +271,7 @@ export const authStorage = {
       const session = sessionStorage.getItem('authData');
       if (session) {
         const parsed = JSON.parse(session) as AuthData;
-        if (!parsed.token) return null;
+        if (!parsed.token || isTokenExpired(parsed.token)) return null;
         if (!cookieToken) {
           restoreTokenCookies(parsed.token);
         }
