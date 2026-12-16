@@ -222,12 +222,20 @@ export default function FetchAuthMonitor() {
               document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;";
               document.cookie = "auth_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;";
               
-              // Clear localStorage
+              // Clear localStorage — every auth artifact, including
+              // authData/sessionExpiry, or the expired session restores
+              // itself after the redirect and the user stays stuck.
               localStorage.removeItem("token");
               localStorage.removeItem("auth_token");
               localStorage.removeItem("access_token");
               localStorage.removeItem("user");
               localStorage.removeItem("userData");
+              localStorage.removeItem("authData");
+              localStorage.removeItem("sessionExpiry");
+              localStorage.removeItem("isAuthenticated");
+              sessionStorage.removeItem("authData");
+              sessionStorage.removeItem("token");
+              sessionStorage.removeItem("auth_token");
               
               // Redirect to login page
               window.location.href = "/?expired=1";
