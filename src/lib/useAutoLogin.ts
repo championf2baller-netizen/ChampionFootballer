@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { authAPI } from './api-fast';
 import { authStorage } from './authStorage';
 import Cookies from 'js-cookie';
+import { cookieExpiresDays } from './tokenExpiry';
 
 export function useAutoLogin() {
   const [isChecking, setIsChecking] = useState(true);
@@ -42,8 +43,8 @@ export function useAutoLogin() {
         
         // Save auth data - normalize User to UserProfile
         if (result.data && result.token) {
-          Cookies.set('token', result.token, { expires: 365 });
-          Cookies.set('auth_token', result.token, { expires: 365 });
+          Cookies.set('token', result.token, { expires: cookieExpiresDays(result.token) });
+          Cookies.set('auth_token', result.token, { expires: cookieExpiresDays(result.token) });
           
           // Convert User to UserProfile format
           const userProfile = {
