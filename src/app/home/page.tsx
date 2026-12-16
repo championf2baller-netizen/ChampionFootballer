@@ -7,6 +7,7 @@ import PlayerDashboard from './_components';
 import AuthCheck from '@/Components/AuthCheck';
 import { useAppDispatch } from '@/lib/hooks';
 import { authStorage, type UserProfile, type UserDataShape } from '@/lib/authStorage';
+import { cookieExpiresDays, isTokenExpired } from '@/lib/tokenExpiry';
 import HomeDashboardLoadingSkeleton from '@/Components/loading/HomeDashboardLoadingSkeleton';
 
 // Define proper interfaces matching your auth storage
@@ -65,15 +66,15 @@ const PlayerCardSection: React.FC = () => {
           }
           
           // Set the cookie if it's missing
-          if (!Cookies.get('token') && authData.token) {
+          if (!Cookies.get('token') && authData.token && !isTokenExpired(authData.token)) {
             console.log('[HOME] ✅ Restoring token to cookies');
-            Cookies.set('token', authData.token, { 
-              expires: 365,
+            Cookies.set('token', authData.token, {
+              expires: cookieExpiresDays(authData.token),
               path: '/',
               sameSite: 'lax'
             });
-            Cookies.set('auth_token', authData.token, { 
-              expires: 365,
+            Cookies.set('auth_token', authData.token, {
+              expires: cookieExpiresDays(authData.token),
               path: '/',
               sameSite: 'lax'
             });
