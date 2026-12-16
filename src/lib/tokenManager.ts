@@ -4,6 +4,7 @@
  */
 
 import Cookies from 'js-cookie';
+import { cookieExpiresDays } from './tokenExpiry';
 
 export class TokenManager {
   private static instance: TokenManager;
@@ -106,8 +107,8 @@ export class TokenManager {
    */
   private restoreToken(token: string): void {
     if (!token || !this.isValidJWT(token)) return;
-    Cookies.set('token', token, { expires: 365, path: '/', sameSite: 'lax' });
-    Cookies.set('auth_token', token, { expires: 365, path: '/', sameSite: 'lax' });
+    Cookies.set('token', token, { expires: cookieExpiresDays(token), path: '/', sameSite: 'lax' });
+    Cookies.set('auth_token', token, { expires: cookieExpiresDays(token), path: '/', sameSite: 'lax' });
   }
 
   /**
