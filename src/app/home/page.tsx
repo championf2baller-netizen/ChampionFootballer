@@ -59,6 +59,9 @@ const PlayerCardSection: React.FC = () => {
       if (authDataStr) {
         try {
           const authData = JSON.parse(authDataStr) as AuthData;
+          if (!authData.token || isTokenExpired(authData.token)) {
+            return false;
+          }
           
           // Save this to localStorage if it came from elsewhere using authStorage
           if (!storedAuthData && authData.user && authData.userData && authData.token) {
@@ -134,12 +137,12 @@ const PlayerCardSection: React.FC = () => {
     // Run the recovery function
     recoverAuthData().then(recovered => {
       if (!recovered) {
-        console.log('🚨 HOME PAGE - Could not recover auth data!');
-        // Uncomment this if you want to redirect to login when auth fails
-        // setTimeout(() => router.replace('/'), 500);
+        // No valid session (expired token or logged out): send the
+        // user to login instead of rendering a placeholder dashboard
+        // stuck on LOADING with "Player Name".
+        router.replace('/?expired=1');
+        return;
       }
-      
-      // ✨ Mark auth as ready regardless, so component can render
       setAuthReady(true);
     });
   }, [dispatch, router]);
