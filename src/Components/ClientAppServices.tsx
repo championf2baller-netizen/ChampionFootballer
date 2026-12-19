@@ -8,6 +8,7 @@ const ToasterProvider = dynamic(() => import('@/Components/ToasterProvider'), { 
 const AuthBootstrap = dynamic(() => import('@/Components/AuthBootstrap'), { ssr: false });
 const ProductionOptimizer = dynamic(() => import('@/Components/ProductionOptimizer'), { ssr: false });
 const FetchAuthMonitor = dynamic(() => import('@/Components/FetchAuthMonitor'), { ssr: false });
+const SessionGuard = dynamic(() => import('@/Components/SessionGuard'), { ssr: false });
 const RealtimeClient = dynamic(() => import('@/Components/RealtimeClient'), { ssr: false });
 const GlobalCacheSync = dynamic(() => import('@/Components/GlobalCacheSync'), { ssr: false });
 
@@ -16,6 +17,7 @@ export default function ClientAppServices() {
     <>
       <ProductionOptimizer />
       <FetchAuthMonitor />
+      <SessionGuard />
       <RealtimeClient />
       <GlobalCacheSync />
       <AuthBootstrap />
