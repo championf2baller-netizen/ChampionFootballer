@@ -769,7 +769,7 @@ const LeagueSelectionComponent = ({ refreshKey, createdLeague, currentUserId, on
   useEffect(() => {
     const aborter = new AbortController();
     const fetchUserLeagues = async () => {
-      if (!token) return;
+      if (!token) { setNetworkDone(true); setLoading(false); return; }
 
       try {
         setNetworkDone(false);
